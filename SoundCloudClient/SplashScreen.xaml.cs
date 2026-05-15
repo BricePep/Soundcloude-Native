@@ -23,135 +23,172 @@ namespace SoundCloudClient
 
         private void StartAnimation()
         {
-            // ═══ Фаза 1: Появление коробки (0 — 0.6s) ═══
-            var boxFadeIn = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.5))
-            {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-            };
-            BoxGroup.BeginAnimation(OpacityProperty, boxFadeIn);
+            var easeOut = new CubicEase { EasingMode = EasingMode.EaseOut };
+            var easeInOut = new CubicEase { EasingMode = EasingMode.EaseInOut };
+            var bounceOut = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.3 };
 
-            var shadowFadeIn = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.5))
+            // ═══ Фаза 1: Частицы появляются (0 — 0.8s) ═══
+            var particles = new[] { Particle1, Particle2, Particle3, Particle4, Particle5, Particle6 };
+            for (int i = 0; i < particles.Length; i++)
             {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-            };
-            BoxShadowEllipse.BeginAnimation(OpacityProperty, shadowFadeIn);
+                var delay = TimeSpan.FromSeconds(0.1 + i * 0.12);
+                var p = particles[i];
 
-            // ═══ Фаза 2: Крышка открывается (0.5 — 1.2s) ═══
-            var lidOpen = new DoubleAnimation(0, -55, TimeSpan.FromSeconds(0.6))
-            {
-                BeginTime = TimeSpan.FromSeconds(0.5),
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-            };
-            LidRotate.BeginAnimation(RotateTransform.AngleProperty, lidOpen);
+                // Появление
+                var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.5))
+                {
+                    BeginTime = delay,
+                    EasingFunction = easeOut
+                };
+                p.BeginAnimation(OpacityProperty, fadeIn);
 
-            // ═══ Фаза 3: Диск поднимается из коробки (0.9 — 1.6s) ═══
-            var discFadeIn = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.4))
+                // Плавное парение вверх-вниз (бесконечное)
+                var floatY = new DoubleAnimationUsingKeyFrames
+                {
+                    BeginTime = delay,
+                    RepeatBehavior = RepeatBehavior.Forever
+                };
+                floatY.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0))));
+                floatY.KeyFrames.Add(new EasingDoubleKeyFrame(-8, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(1.5 + i * 0.2))));
+                floatY.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(3 + i * 0.2))));
+                p.BeginAnimation(Canvas.TopProperty, floatY);
+            }
+
+            // ═══ Фаза 2: Диск появляется с масштабированием (0.3 — 1.0s) ═══
+            var discFadeIn = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.5))
             {
-                BeginTime = TimeSpan.FromSeconds(0.9),
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                BeginTime = TimeSpan.FromSeconds(0.3),
+                EasingFunction = easeOut
             };
             DiscGroup.BeginAnimation(OpacityProperty, discFadeIn);
 
-            var discRise = new DoubleAnimation(60, 0, TimeSpan.FromSeconds(0.6))
+            var discScaleIn = new DoubleAnimationUsingKeyFrames
+            {
+                BeginTime = TimeSpan.FromSeconds(0.3)
+            };
+            discScaleIn.KeyFrames.Add(new EasingDoubleKeyFrame(0.6, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0))));
+            discScaleIn.KeyFrames.Add(new EasingDoubleKeyFrame(1.08, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0.4))) { EasingFunction = easeOut });
+            discScaleIn.KeyFrames.Add(new EasingDoubleKeyFrame(0.97, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0.55))) { EasingFunction = easeInOut });
+            discScaleIn.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0.65))) { EasingFunction = easeOut });
+            DiscScale.BeginAnimation(ScaleTransform.ScaleXProperty, discScaleIn);
+            DiscScale.BeginAnimation(ScaleTransform.ScaleYProperty, discScaleIn);
+
+            // ═══ Фаза 3: Пульсирующее свечение (0.8s — бесконечно) ═══
+            var glowFadeIn = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.6))
+            {
+                BeginTime = TimeSpan.FromSeconds(0.8),
+                EasingFunction = easeOut
+            };
+            OuterGlow.BeginAnimation(OpacityProperty, glowFadeIn);
+
+            var glow2FadeIn = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.6))
             {
                 BeginTime = TimeSpan.FromSeconds(0.9),
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                EasingFunction = easeOut
             };
-            DiscTranslate.BeginAnimation(TranslateTransform.YProperty, discRise);
+            OuterGlow2.BeginAnimation(OpacityProperty, glow2FadeIn);
 
-            // ═══ Фаза 4: Текст и прогресс (1.2 — 1.8s) ═══
-            var textFadeIn = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.4))
+            // Пульсация свечения
+            var glowPulse = new DoubleAnimationUsingKeyFrames
             {
                 BeginTime = TimeSpan.FromSeconds(1.2),
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                RepeatBehavior = RepeatBehavior.Forever
             };
-            AppNameText.BeginAnimation(OpacityProperty, textFadeIn);
+            glowPulse.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0))));
+            glowPulse.KeyFrames.Add(new EasingDoubleKeyFrame(1.12, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0.8))) { EasingFunction = easeInOut });
+            glowPulse.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(1.6))) { EasingFunction = easeInOut });
+            GlowScale.BeginAnimation(ScaleTransform.ScaleXProperty, glowPulse);
+            GlowScale.BeginAnimation(ScaleTransform.ScaleYProperty, glowPulse);
+
+            var glow2Pulse = new DoubleAnimationUsingKeyFrames
+            {
+                BeginTime = TimeSpan.FromSeconds(1.4),
+                RepeatBehavior = RepeatBehavior.Forever
+            };
+            glow2Pulse.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0))));
+            glow2Pulse.KeyFrames.Add(new EasingDoubleKeyFrame(1.1, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(1.0))) { EasingFunction = easeInOut });
+            glow2Pulse.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(2.0))) { EasingFunction = easeInOut });
+            GlowScale2.BeginAnimation(ScaleTransform.ScaleXProperty, glow2Pulse);
+            GlowScale2.BeginAnimation(ScaleTransform.ScaleYProperty, glow2Pulse);
+
+            // ═══ Фаза 4: Вращение бликов на диске (1.0s — бесконечно) ═══
+            var discSpin = new DoubleAnimation(0, 360, TimeSpan.FromSeconds(2.5))
+            {
+                BeginTime = TimeSpan.FromSeconds(1.0),
+                RepeatBehavior = RepeatBehavior.Forever
+            };
+            HighlightRotate.BeginAnimation(RotateTransform.AngleProperty, discSpin);
+
+            var discSpin2 = new DoubleAnimation(180, 540, TimeSpan.FromSeconds(4))
+            {
+                BeginTime = TimeSpan.FromSeconds(1.2),
+                RepeatBehavior = RepeatBehavior.Forever
+            };
+            HighlightRotate2.BeginAnimation(RotateTransform.AngleProperty, discSpin2);
+
+            // ═══ Фаза 5: Текст и прогресс (0.9 — 1.5s) ═══
+            var nameFadeIn = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.5))
+            {
+                BeginTime = TimeSpan.FromSeconds(0.9),
+                EasingFunction = easeOut
+            };
+            AppNameGroup.BeginAnimation(OpacityProperty, nameFadeIn);
+
+            // Название поднимается снизу
+            var nameSlideIn = new DoubleAnimation(12, 0, TimeSpan.FromSeconds(0.5))
+            {
+                BeginTime = TimeSpan.FromSeconds(0.9),
+                EasingFunction = easeOut
+            };
+            AppNameGroup.RenderTransform = new TranslateTransform();
+            ((TranslateTransform)AppNameGroup.RenderTransform).BeginAnimation(TranslateTransform.YProperty, nameSlideIn);
 
             var statusFadeIn = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.4))
             {
-                BeginTime = TimeSpan.FromSeconds(1.3),
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                BeginTime = TimeSpan.FromSeconds(1.1),
+                EasingFunction = easeOut
             };
             StatusText.BeginAnimation(OpacityProperty, statusFadeIn);
 
             var progressFadeIn = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.4))
             {
-                BeginTime = TimeSpan.FromSeconds(1.3),
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                BeginTime = TimeSpan.FromSeconds(1.2),
+                EasingFunction = easeOut
             };
-            LoadingProgress.BeginAnimation(OpacityProperty, progressFadeIn);
+            ProgressGroup.BeginAnimation(OpacityProperty, progressFadeIn);
 
-            // ═══ Фаза 5: Вращение блика на диске (бесконечный) ═══
-            var discSpin = new DoubleAnimation(0, 360, TimeSpan.FromSeconds(3))
-            {
-                BeginTime = TimeSpan.FromSeconds(1.4),
-                RepeatBehavior = RepeatBehavior.Forever
-            };
-            HighlightRotate.BeginAnimation(RotateTransform.AngleProperty, discSpin);
-
-            // ═══ Прогресс-бар имитация загрузки ═══
+            // ═══ Прогресс-бар ═══
             AnimateProgress();
+
+            // Статус
+            AnimateStatus();
         }
 
         private void AnimateProgress()
         {
+            // Анимация ширины ProgressIndicator (0 → 220)
             var progress = new DoubleAnimationUsingKeyFrames
             {
-                BeginTime = TimeSpan.FromSeconds(1.3)
+                BeginTime = TimeSpan.FromSeconds(1.2)
             };
             progress.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0))));
-            progress.KeyFrames.Add(new LinearDoubleKeyFrame(20, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0.5))));
-            progress.KeyFrames.Add(new LinearDoubleKeyFrame(45, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(1.2))));
-            progress.KeyFrames.Add(new LinearDoubleKeyFrame(70, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(2.0))));
-            progress.KeyFrames.Add(new LinearDoubleKeyFrame(90, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(2.8))));
-            progress.KeyFrames.Add(new LinearDoubleKeyFrame(100, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(3.2))));
+            progress.KeyFrames.Add(new EasingDoubleKeyFrame(44, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(0.5))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            progress.KeyFrames.Add(new LinearDoubleKeyFrame(88, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(1.2))));
+            progress.KeyFrames.Add(new EasingDoubleKeyFrame(132, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(2.0))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            progress.KeyFrames.Add(new LinearDoubleKeyFrame(176, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(2.6))));
+            progress.KeyFrames.Add(new EasingDoubleKeyFrame(220, KeyTime.FromTimeSpan(TimeSpan.FromSeconds(3.2))) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
 
-            LoadingProgress.BeginAnimation(ProgressBar.ValueProperty, progress);
-
-            // Обновляем текст статуса
-            var statusTimeline = new StringAnimationTimeline();
-            statusTimeline.StartAnimation(this);
+            ProgressIndicator.BeginAnimation(FrameworkElement.WidthProperty, progress);
         }
 
-        /// <summary>
-        /// Закрыть splash screen с плавной анимацией
-        /// </summary>
-        public void FadeOut()
+        private void AnimateStatus()
         {
-            if (_isClosing) return;
-            _isClosing = true;
-
-            var fadeOut = new DoubleAnimation(1, 0, TimeSpan.FromSeconds(0.4))
+            var timer = new System.Windows.Threading.DispatcherTimer
             {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
+                Interval = TimeSpan.FromSeconds(0.55)
             };
-            fadeOut.Completed += (s, e) => Close();
-            BeginAnimation(OpacityProperty, fadeOut);
-        }
-
-        /// <summary>
-        /// Обновить текст статуса
-        /// </summary>
-        public void SetStatus(string text)
-        {
-            StatusText.Text = text;
-        }
-
-        /// <summary>
-        /// Установить прогресс
-        /// </summary>
-        public void SetProgress(double value)
-        {
-            LoadingProgress.Value = Math.Clamp(value, 0, 100);
-        }
-
-        // ═══ Вспомогательный класс — анимация текста статуса ═══
-        private class StringAnimationTimeline
-        {
-            private SplashScreen _owner = null!;
-            private System.Windows.Threading.DispatcherTimer? _timer;
-            private int _step;
-            private static readonly string[] _statuses = new[]
+            int step = 0;
+            string[] statuses =
             {
                 "Загрузка компонентов...",
                 "Инициализация плеера...",
@@ -161,30 +198,57 @@ namespace SoundCloudClient
                 "Готово"
             };
 
-            public void StartAnimation(SplashScreen owner)
+            timer.Tick += (s, e) =>
             {
-                _owner = owner;
-                _step = 0;
-                _timer = new System.Windows.Threading.DispatcherTimer
+                if (step >= statuses.Length)
                 {
-                    Interval = TimeSpan.FromSeconds(0.6)
+                    timer.Stop();
+                    return;
+                }
+
+                int currentStep = step;
+                step++;
+
+                // Плавная смена текста
+                var fadeOut = new DoubleAnimation(1, 0, TimeSpan.FromSeconds(0.12));
+                fadeOut.Completed += (_, _) =>
+                {
+                    if (currentStep < statuses.Length)
+                    {
+                        StatusText.Text = statuses[currentStep];
+                        var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.15));
+                        StatusText.BeginAnimation(OpacityProperty, fadeIn);
+                    }
                 };
-                _timer.Tick += OnTick;
-                _timer.Start();
+                StatusText.BeginAnimation(OpacityProperty, fadeOut);
+            };
 
-                // Первый статус сразу
-                _owner.SetStatus(_statuses[0]);
-            }
+            timer.Start();
+            StatusText.Text = statuses[0];
+        }
 
-            private void OnTick(object? sender, EventArgs e)
+        public void FadeOut()
+        {
+            if (_isClosing) return;
+            _isClosing = true;
+
+            var fadeOut = new DoubleAnimation(1, 0, TimeSpan.FromSeconds(0.35))
             {
-                _step++;
-                if (_step < _statuses.Length)
-                    _owner.SetStatus(_statuses[_step]);
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
+            };
+            fadeOut.Completed += (s, e) => Close();
+            BeginAnimation(OpacityProperty, fadeOut);
+        }
 
-                if (_step >= _statuses.Length - 1)
-                    _timer?.Stop();
-            }
+        public void SetStatus(string text)
+        {
+            StatusText.Text = text;
+        }
+
+        public void SetProgress(double value)
+        {
+            var width = Math.Clamp(value / 100.0 * 220, 0, 220);
+            ProgressIndicator.Width = width;
         }
     }
 }

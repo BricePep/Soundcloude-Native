@@ -9,8 +9,8 @@ namespace SoundCloudClient
 {
     public partial class BugReportDialog : Window
     {
-        private const string WebhookUrl = "https://discord.com/api/webhooks/1501970248742735902/-hgrhn4kGVbP2iumH6C76pW4q_UgxpZZbeaFLhQC9wIn5YwT7g-2T-UY3S2ywz1_rTnz";
         private static readonly HttpClient _http = new HttpClient();
+        private static string WebhookUrl => Secrets.BugReportWebhook;
 
         public BugReportDialog()
         {

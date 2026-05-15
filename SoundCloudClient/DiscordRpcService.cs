@@ -5,7 +5,7 @@ namespace SoundCloudClient
 {
     public class DiscordRpcService : IDisposable
     {
-        private const string CLIENT_ID = "1500177770519597139";
+        private static string CLIENT_ID => Secrets.DiscordClientId;
 
         private DiscordRpcClient? _client;
         private string? _currentTrackKey; // уникальный ключ трека для избежания дублирующих обновлений
@@ -77,7 +77,15 @@ namespace SoundCloudClient
             {
                 presence.Buttons = new Button[]
                 {
-                    new Button() { Label = "Listen on SoundCloud", Url = trackUrl }
+                    new Button() { Label = "Listen on SoundCloud", Url = trackUrl },
+                    new Button() { Label = "Get SC Native", Url = "https://scnative.pages.dev" }
+                };
+            }
+            else
+            {
+                presence.Buttons = new Button[]
+                {
+                    new Button() { Label = "Get SC Native", Url = "https://scnative.pages.dev" }
                 };
             }
 

@@ -13,7 +13,8 @@
         TextOptions.TextFormattingMode="Ideal"
         TextOptions.TextRenderingMode="ClearType"
         FontFamily="Segoe UI"
-        Icon="pack://application:,,,/Resources/app_icon.png">
+        Icon="pack://application:,,,/Resources/app_icon.png"
+        Closing="Window_Closing">
     <Window.TaskbarItemInfo>
         <TaskbarItemInfo>
             <TaskbarItemInfo.ThumbButtonInfos>
@@ -41,6 +42,7 @@
             </ResourceDictionary.MergedDictionaries>
 
             <local:InvertBoolConverter x:Key="InvertBool"/>
+            <local:NonZeroToVisibleConverter x:Key="NonZeroToVisible"/>
             <local:SliderProgressWidthConverter x:Key="SliderProgressWidth"/>
 
             <!-- ═══ Акцент темы (динамически меняется при переключении темы) ═══ -->
@@ -377,7 +379,7 @@
         </ResourceDictionary>
     </Window.Resources>
 
-    <Border x:Name="RootBorder" ClipToBounds="True" CornerRadius="10" BorderBrush="#1AFFFFFF" BorderThickness="1" Background="Transparent">
+    <Border x:Name="RootBorder" ClipToBounds="True" CornerRadius="10" BorderBrush="#1AFFFFFF" BorderThickness="1" Background="Transparent" Opacity="0">
         <Grid>
             <!-- ═══ Фон ═══ -->
             <Image x:Name="BackgroundImage" Stretch="UniformToFill" VerticalAlignment="Center" HorizontalAlignment="Center"/>
@@ -806,7 +808,10 @@
                                                             </Button>
                                                         </StackPanel>
                                                     </Grid>
-                                                    <TextBlock Grid.Row="1" Text="{Binding ArtistName}" Foreground="#66FFFFFF" FontSize="11" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,2,0,0">
+                                                        <TextBlock Text="{Binding ArtistName}" Foreground="#66FFFFFF" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding PlaybackCountFormatted, StringFormat=' · {0}'}" Foreground="#44FFFFFF" FontSize="11" Margin="0,0,0,0" Visibility="{Binding PlaybackCount, Converter={StaticResource NonZeroToVisible}}"/>
+                                                    </StackPanel>
                                                 </Grid>
                                                 <!-- Длительность + кнопки -->
                                                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -1008,14 +1013,19 @@
                         </Grid>
 
                         <!-- ═══ Settings Panel ═══ -->
-                        <ScrollViewer x:Name="SettingsPanel" Grid.RowSpan="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="36,24,36,28" Background="#E80A0A0A">
+                        <Grid x:Name="SettingsPanel" Grid.RowSpan="2" Visibility="Collapsed" Background="#E80A0A0A">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="36,24,36,8">
                             <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
                                 <!-- ═══ Hero-заголовок с градиентом ═══ -->
                                 <Border CornerRadius="16" Padding="24,22" Margin="0,0,0,18">
                                     <Border.Background>
                                         <LinearGradientBrush x:Name="SettingsHeroBrush" StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="{StaticResource AccentLightColor}" Offset="0"/>
-                                            <GradientStop Color="{StaticResource AccentColor}" Offset="0.6"/>
+                                            <GradientStop Color="{DynamicResource AccentLightColor}" Offset="0"/>
+                                            <GradientStop Color="{DynamicResource AccentColor}" Offset="0.6"/>
                                             <GradientStop Color="#0E0E0E" Offset="1"/>
                                         </LinearGradientBrush>
                                     </Border.Background>
@@ -1023,7 +1033,7 @@
                                         <Border x:Name="SettingsHeroIconBorder" Width="48" Height="48" CornerRadius="24" VerticalAlignment="Center">
                                             <Border.Background>
                                                 <RadialGradientBrush>
-                                                    <GradientStop Color="#FF9E2E" Offset="0"/>
+                                                    <GradientStop Color="{DynamicResource AccentLightColor}" Offset="0"/>
                                                     <GradientStop Color="{DynamicResource AccentColor}" Offset="1"/>
                                                 </RadialGradientBrush>
                                             </Border.Background>
@@ -1164,6 +1174,32 @@
                                                 </ControlTemplate>
                                             </Button.Template>
                                         </Button>
+
+                                        <!-- Кастомные акцентные цвета -->
+                                        <StackPanel x:Name="CustomPalettePanel" Visibility="Collapsed" Margin="0,12,0,0">
+                                            <Border Height="1" Background="#10FFFFFF" Margin="0,0,0,12"/>
+                                            <TextBlock Text="АКЦЕНТНЫЕ ЦВЕТА" Foreground="#66FFFFFF" FontSize="9" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="Основной акцент" Foreground="#EEFFFFFF" FontSize="12" FontWeight="Medium"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Border x:Name="CustomAccentSwatch" Width="28" Height="28" CornerRadius="6" Background="#FF7A00" Margin="0,0,8,0" Cursor="Hand" MouseDown="AccentSwatch_Click"/>
+                                                    <TextBox x:Name="CustomAccentHex" Text="#FF7A00" Foreground="White" Background="#0AFFFFFF" BorderBrush="#15FFFFFF" BorderThickness="1" Padding="6,4" FontSize="11" FontFamily="Consolas" Width="90" VerticalContentAlignment="Center" TextChanged="CustomAccentHex_TextChanged"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="Светлый акцент" Foreground="#EEFFFFFF" FontSize="12" FontWeight="Medium"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Border x:Name="CustomAccentLightSwatch" Width="28" Height="28" CornerRadius="6" Background="#FF9E2E" Margin="0,0,8,0" Cursor="Hand" MouseDown="AccentLightSwatch_Click"/>
+                                                    <TextBox x:Name="CustomAccentLightHex" Text="#FF9E2E" Foreground="White" Background="#0AFFFFFF" BorderBrush="#15FFFFFF" BorderThickness="1" Padding="6,4" FontSize="11" FontFamily="Consolas" Width="90" VerticalContentAlignment="Center" TextChanged="CustomAccentLightHex_TextChanged"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </StackPanel>
                                     </StackPanel>
                                 </Border>
 
@@ -1247,6 +1283,17 @@
                                             </StackPanel>
                                             <CheckBox x:Name="AnimationsToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" IsChecked="True" Checked="AnimationsToggle_Changed" Unchecked="AnimationsToggle_Changed"/>
                                         </Grid>
+
+                                        <Border Height="1" Background="#10FFFFFF" Margin="0,0,0,12"/>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="Свернуть в трей" Foreground="#EEFFFFFF" FontSize="13" FontWeight="Medium"/>
+                                                <TextBlock Text="Закрытие сворачивает приложение в системный трей" Foreground="#66FFFFFF" FontSize="11" Margin="0,3,0,0"/>
+                                            </StackPanel>
+                                            <CheckBox x:Name="MinimizeToTrayToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" IsChecked="False" Checked="MinimizeToTrayToggle_Changed" Unchecked="MinimizeToTrayToggle_Changed"/>
+                                        </Grid>
                                     </StackPanel>
                                 </Border>
 
@@ -1279,34 +1326,105 @@
                                     </StackPanel>
                                 </Border>
 
-                                <!-- ═══ Применить ═══ -->
-                                <Button x:Name="SettingsApplyBtn" Foreground="White" BorderThickness="0" Click="SettingsApply_Click" FontSize="14" FontWeight="SemiBold" Cursor="Hand" Margin="0,8,0,18" HorizontalAlignment="Stretch" Height="48">
-                                    <Button.Template>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border x:Name="Bd" CornerRadius="10">
-                                                <Border.Background>
-                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                        <GradientStop Color="#FF9E2E" Offset="0"/>
-                                                        <GradientStop Color="{DynamicResource AccentColor}" Offset="1"/>
-                                                    </LinearGradientBrush>
-                                                </Border.Background>
-                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                    <materialDesign:PackIcon Kind="Check" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                                    <TextBlock Text="Применить настройки" VerticalAlignment="Center"/>
-                                                </StackPanel>
-                                            </Border>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="Bd" Property="Effect">
-                                                        <Setter.Value>
-                                                            <DropShadowEffect BlurRadius="16" ShadowDepth="0" Color="{DynamicResource AccentColor}" Opacity="0.65"/>
-                                                        </Setter.Value>
-                                                    </Setter>
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Button.Template>
-                                </Button>
+                                <!-- ═══ Кеш ═══ -->
+                                <Border Background="#0AFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="14" Padding="22,18" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                            <materialDesign:PackIcon Kind="Cached" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Кеш аудио" Foreground="White" FontSize="14" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="Лимит кеша" Foreground="#EEFFFFFF" FontSize="13" FontWeight="Medium"/>
+                                                <TextBlock Foreground="#66FFFFFF" FontSize="11" Margin="0,3,0,0">
+                                                    <Run Text="Размер: "/><Run x:Name="CacheSizeText" Text="0 МБ"/>
+                                                    <Run Text=" · "/><Run x:Name="CacheCountText" Text="0 треков"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBox x:Name="CacheLimitBox" Text="500" Foreground="White" Background="#0AFFFFFF" BorderBrush="#15FFFFFF" BorderThickness="1" Padding="6,4" FontSize="11" FontFamily="Consolas" Width="60" VerticalAlignment="Center" VerticalContentAlignment="Center" TextChanged="CacheLimitBox_TextChanged"/>
+                                                <TextBlock Text="МБ" Foreground="#66FFFFFF" FontSize="11" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Button Click="ClearCache_Click" BorderThickness="0" Cursor="Hand" HorizontalAlignment="Left" Foreground="White">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="Bd" Background="#15FFFFFF" BorderBrush="#22FFFFFF" BorderThickness="1" CornerRadius="8" Padding="14,9">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <materialDesign:PackIcon Kind="DeleteOutline" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource AccentBrush}"/>
+                                                            <TextBlock Text="Очистить кеш" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="#22FFFFFF"/>
+                                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- ═══ Горячие клавиши ═══ -->
+                                <Border Background="#0AFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="14" Padding="22,18" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                            <materialDesign:PackIcon Kind="KeyboardOutline" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Горячие клавиши" Foreground="White" FontSize="14" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="Пауза / Воспроизведение" Foreground="#EEFFFFFF" FontSize="12" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="HotkeyPlayPause" Grid.Column="1" IsReadOnly="True" Foreground="White" Background="#0AFFFFFF" BorderBrush="#15FFFFFF" BorderThickness="1" Padding="6,4" FontSize="11" FontFamily="Consolas" Width="120" VerticalContentAlignment="Center" GotFocus="HotkeyBox_GotFocus" PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="Следующий трек" Foreground="#EEFFFFFF" FontSize="12" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="HotkeyNext" Grid.Column="1" IsReadOnly="True" Foreground="White" Background="#0AFFFFFF" BorderBrush="#15FFFFFF" BorderThickness="1" Padding="6,4" FontSize="11" FontFamily="Consolas" Width="120" VerticalContentAlignment="Center" GotFocus="HotkeyBox_GotFocus" PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="Предыдущий трек" Foreground="#EEFFFFFF" FontSize="12" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="HotkeyPrev" Grid.Column="1" IsReadOnly="True" Foreground="White" Background="#0AFFFFFF" BorderBrush="#15FFFFFF" BorderThickness="1" Padding="6,4" FontSize="11" FontFamily="Consolas" Width="120" VerticalContentAlignment="Center" GotFocus="HotkeyBox_GotFocus" PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="Громкость +" Foreground="#EEFFFFFF" FontSize="12" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="HotkeyVolUp" Grid.Column="1" IsReadOnly="True" Foreground="White" Background="#0AFFFFFF" BorderBrush="#15FFFFFF" BorderThickness="1" Padding="6,4" FontSize="11" FontFamily="Consolas" Width="120" VerticalContentAlignment="Center" GotFocus="HotkeyBox_GotFocus" PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="Громкость −" Foreground="#EEFFFFFF" FontSize="12" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="HotkeyVolDown" Grid.Column="1" IsReadOnly="True" Foreground="White" Background="#0AFFFFFF" BorderBrush="#15FFFFFF" BorderThickness="1" Padding="6,4" FontSize="11" FontFamily="Consolas" Width="120" VerticalContentAlignment="Center" GotFocus="HotkeyBox_GotFocus" PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="Без звука" Foreground="#EEFFFFFF" FontSize="12" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="HotkeyMute" Grid.Column="1" IsReadOnly="True" Foreground="White" Background="#0AFFFFFF" BorderBrush="#15FFFFFF" BorderThickness="1" Padding="6,4" FontSize="11" FontFamily="Consolas" Width="120" VerticalContentAlignment="Center" GotFocus="HotkeyBox_GotFocus" PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                        </Grid>
+                                        <Button Click="ResetHotkeys_Click" BorderThickness="0" Cursor="Hand" HorizontalAlignment="Left" Foreground="White">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="Bd" Background="#15FFFFFF" BorderBrush="#22FFFFFF" BorderThickness="1" CornerRadius="8" Padding="14,9">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <materialDesign:PackIcon Kind="Refresh" Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#88FFFFFF"/>
+                                                            <TextBlock Text="Сбросить по умолчанию" FontSize="10" FontWeight="Medium" Foreground="#99FFFFFF" VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="#22FFFFFF"/>
+                                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
 
                                 <!-- ═══ Аккаунт ═══ -->
                                 <Border Background="#0AFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="14" Padding="22,18">
@@ -1342,7 +1460,39 @@
                                 </Border>
                             </StackPanel>
                         </ScrollViewer>
+
+                        <!-- ═══ Sticky кнопка «Применить» ═══ -->
+                        <Border Grid.Row="1" Background="#E80A0A0A" Padding="36,8,36,18">
+                            <Button x:Name="SettingsApplyBtn" Foreground="White" BorderThickness="0" Click="SettingsApply_Click" FontSize="14" FontWeight="SemiBold" Cursor="Hand" HorizontalAlignment="Stretch" Height="48">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Bd" CornerRadius="10">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="{DynamicResource AccentLightColor}" Offset="0"/>
+                                                    <GradientStop Color="{DynamicResource AccentColor}" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <materialDesign:PackIcon Kind="Check" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                <TextBlock Text="Применить настройки" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Effect">
+                                                    <Setter.Value>
+                                                        <DropShadowEffect BlurRadius="16" ShadowDepth="0" Color="{DynamicResource AccentColor}" Opacity="0.65"/>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </Border>
                     </Grid>
+                </Grid>
                 </Grid>
 
                 <!-- ═══ PLAYER ═══ -->
@@ -1384,7 +1534,10 @@
                             </Grid>
                             <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
                                 <TextBlock x:Name="PlayerTitle" Text="Ничего не играет" Foreground="White" FontWeight="Medium" FontSize="13" TextTrimming="CharacterEllipsis" MaxWidth="190"/>
-                                <TextBlock x:Name="PlayerArtist" Foreground="#66FFFFFF" FontSize="11" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" MaxWidth="190"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                    <TextBlock x:Name="PlayerArtist" Foreground="#66FFFFFF" FontSize="11" TextTrimming="CharacterEllipsis" MaxWidth="160"/>
+                                    <TextBlock x:Name="PlayerPlayCount" Foreground="#44FFFFFF" FontSize="11" Margin="4,0,0,0" Visibility="Collapsed"/>
+                                </StackPanel>
                             </StackPanel>
                             <Button x:Name="LyricsButton" Width="28" Height="28" Margin="8,0,0,0" Click="LyricsButton_Click" Cursor="Hand" ToolTip="Текст" Visibility="Collapsed" Background="Transparent" BorderThickness="0">
                                 <Button.Template>
@@ -1396,9 +1549,17 @@
                                     </ControlTemplate>
                                 </Button.Template>
                             </Button>
+                            <Button x:Name="PlayerLikeButton" Width="28" Height="28" Margin="4,0,0,0" Click="PlayerLikeButton_Click" Cursor="Hand" ToolTip="Нравится" Background="Transparent" BorderThickness="0">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4">
+                                            <materialDesign:PackIcon Kind="HeartOutline" Width="14" Height="14" Foreground="#55FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#15FFFFFF"/></Trigger></ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
                         </StackPanel>
-
-                        <!-- Контролы -->
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,4">
                                 <Button x:Name="ShuffleButton" Click="ShuffleButton_Click" Style="{StaticResource PlayerIconBtn}" ToolTip="Перемешать">

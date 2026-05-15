@@ -11,10 +11,18 @@
 
   <ItemGroup>
     <Resource Include="Resources\app_icon.png" />
+    <Resource Include="Resources\app_icon.ico" />
+    <Resource Include="@eclipse_heisenberg.jpg" />
+    <Resource Include="@Kurovic.jpg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="secrets.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="DiscordRichPresence" Version="1.6.1.70" />
+    <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
     <PackageReference Include="MaterialDesignThemes" Version="5.3.1" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.7" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />

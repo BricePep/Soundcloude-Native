@@ -13,3 +13,4 @@ Installer/Payload/uninstaller/
 next_session.md
 setup.nsi
 build-release.bat
+secrets.json

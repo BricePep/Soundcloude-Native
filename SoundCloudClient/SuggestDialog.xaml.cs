@@ -8,8 +8,8 @@ namespace SoundCloudClient
 {
     public partial class SuggestDialog : Window
     {
-        private const string WebhookUrl = "https://discord.com/api/webhooks/1502284115934969979/qsqWy22m1DvjnXTmiNI92jt_WGfJh_nUpdgCjlvf5gwSjGS1F1L14KI3wjjC_DzUw2UR";
         private static readonly HttpClient _http = new HttpClient();
+        private static string WebhookUrl => Secrets.SuggestWebhook;
 
         public SuggestDialog()
         {

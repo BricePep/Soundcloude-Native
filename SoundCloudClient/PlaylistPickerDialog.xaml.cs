@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace SoundCloudClient
 {
@@ -8,9 +9,15 @@ namespace SoundCloudClient
     {
         public string SelectedPlaylistName { get; private set; } = "";
 
-        public PlaylistPickerDialog(List<Playlist> playlists)
+        public PlaylistPickerDialog(List<Playlist> playlists, Color accentColor, Color accentLightColor)
         {
             InitializeComponent();
+            // Sync accent colors from MainWindow
+            Resources["AccentColor"] = accentColor;
+            Resources["AccentLightColor"] = accentLightColor;
+            Resources["AccentBrush"] = new SolidColorBrush(accentColor);
+            Resources["AccentLightBrush"] = new SolidColorBrush(accentLightColor);
+
             foreach (var p in playlists)
                 PlaylistList.Items.Add(p.Name);
             _playlists = playlists;

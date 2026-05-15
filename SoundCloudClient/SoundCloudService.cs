@@ -155,7 +155,8 @@ namespace SoundCloudClient
                         ArtistName = artist ?? "Unknown",
                         ArtworkUrl = artwork ?? "",
                         Genre = genre,
-                        DurationSeconds = duration / 1000
+                        DurationSeconds = duration / 1000,
+                        PlaybackCount = item["playback_count"]?.ToObject<long>() ?? 0
                     });
 
                     if (results.Count >= maxResults) break;
@@ -317,7 +318,8 @@ namespace SoundCloudClient
                                 ArtistName = artist ?? "Unknown",
                                 ArtworkUrl = artwork ?? "",
                                 Genre = genre,
-                                DurationSeconds = duration / 1000
+                                DurationSeconds = duration / 1000,
+                                PlaybackCount = track["playback_count"]?.ToObject<long>() ?? 0
                             });
                         }
 
@@ -385,7 +387,8 @@ namespace SoundCloudClient
                             ArtistName = artist ?? "Unknown",
                             ArtworkUrl = artwork ?? "",
                             Genre = genre,
-                            DurationSeconds = duration / 1000
+                            DurationSeconds = duration / 1000,
+                            PlaybackCount = item["playback_count"]?.ToObject<long>() ?? 0
                         });
                     }
                 }
@@ -525,7 +528,8 @@ namespace SoundCloudClient
                                             Title = trackTitle,
                                             ArtistName = artist,
                                             ArtworkUrl = artwork ?? "",
-                                            DurationSeconds = duration / 1000
+                                            DurationSeconds = duration / 1000,
+                                            PlaybackCount = trackItem["playback_count"]?.ToObject<long>() ?? 0
                                         });
                                     }
                                 }
@@ -609,7 +613,8 @@ namespace SoundCloudClient
                         ArtistName = artist ?? "Unknown",
                         ArtworkUrl = artwork ?? "",
                         Genre = trackGenre,
-                        DurationSeconds = duration / 1000
+                        DurationSeconds = duration / 1000,
+                        PlaybackCount = item["playback_count"]?.ToObject<long>() ?? 0
                     });
 
                     if (results.Count >= limit) break;
@@ -666,7 +671,8 @@ namespace SoundCloudClient
                                 ArtistName = artist ?? "Unknown",
                                 ArtworkUrl = artwork ?? "",
                                 Genre = genre,
-                                DurationSeconds = duration / 1000
+                                DurationSeconds = duration / 1000,
+                                PlaybackCount = track["playback_count"]?.ToObject<long>() ?? 0
                             });
                         }
                         return results;

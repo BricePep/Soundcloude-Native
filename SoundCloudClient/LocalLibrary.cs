@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Newtonsoft.Json;
 
 namespace SoundCloudClient
@@ -108,6 +109,27 @@ namespace SoundCloudClient
             var playlist = data.Playlists.Find(p => p.Name == playlistName);
             if (playlist == null) return;
             playlist.Tracks.RemoveAll(t => t.VideoId == videoId);
+            Save(data);
+        }
+
+        public void ReorderPlaylist(string playlistName, List<Track> newOrder)
+        {
+            var data = Load();
+            var playlist = data.Playlists.Find(p => p.Name == playlistName);
+            if (playlist == null) return;
+            // Перестраиваем список треков в новом порядке
+            var orderedIds = newOrder.Select(t => t.VideoId).ToList();
+            var reordered = new List<Track>();
+            foreach (var id in orderedIds)
+            {
+                var track = playlist.Tracks.FirstOrDefault(t => t.VideoId == id);
+                if (track != null) reordered.Add(track);
+            }
+            // Добавляем треки которые не попали в newOrder (на всякий случай)
+            foreach (var track in playlist.Tracks)
+                if (!orderedIds.Contains(track.VideoId))
+                    reordered.Add(track);
+            playlist.Tracks = reordered;
             Save(data);
         }
     }
