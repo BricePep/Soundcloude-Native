@@ -463,6 +463,7 @@ public partial class MainWindow : Window
 		base.Loaded += delegate
 		{
 			DwmApi.EnableMica(new WindowInteropHelper(this).Handle);
+			DwmApi.SetRoundedCorners(new WindowInteropHelper(this).Handle);
 			_hotkeys.Initialize(this);
 			RegisterDefaultHotkeys();
 			AnimateFadeIn(GreetingText, 0, 300);
@@ -3620,8 +3621,8 @@ public partial class MainWindow : Window
 		base.Resources["AccentLightColor"] = acl;
 		if (SettingsHeroBrush != null && SettingsHeroBrush.GradientStops.Count >= 2)
 		{
-			SettingsHeroBrush.GradientStops[0].Color = Color.FromArgb(51, acl.R, acl.G, acl.B);
-			SettingsHeroBrush.GradientStops[1].Color = Color.FromArgb(10, ac.R, ac.G, ac.B);
+			SettingsHeroBrush.GradientStops[0].Color = acl;
+			SettingsHeroBrush.GradientStops[1].Color = ac;
 		}
 		UpdateTemplateGradient(CreatePlaylistTopBtn, acl, ac);
 		UpdateTemplateGradient(SettingsApplyBtn, acl, ac);
