@@ -3748,12 +3748,36 @@ public partial class MainWindow : Window
 
 	private void AccentSwatch_Click(object sender, MouseButtonEventArgs e)
 	{
-		// Could open color picker dialog in future
+		AccentPickerPopup.IsOpen = true;
 	}
 
 	private void AccentLightSwatch_Click(object sender, MouseButtonEventArgs e)
 	{
-		// Could open color picker dialog in future
+		AccentLightPickerPopup.IsOpen = true;
+	}
+
+	private void AccentPicker_SelectedColorChanged(object sender, RoutedPropertyChangedEventArgs<Color> e)
+	{
+		if (_updatingCustomAccent) return;
+		_updatingCustomAccent = true;
+		Color c = e.NewValue;
+		CustomAccentSwatch.Background = new SolidColorBrush(c);
+		CustomAccentHex.Text = c.ToString();
+		SetSettingsPreview(Color.FromArgb(byte.MaxValue, 13, 13, 13), Color.FromArgb(byte.MaxValue, 26, 26, 46), Color.FromArgb(byte.MaxValue, 13, 13, 13));
+		SetPendingAccent(CustomAccentHex.Text, CustomAccentLightHex.Text);
+		_updatingCustomAccent = false;
+	}
+
+	private void AccentLightPicker_SelectedColorChanged(object sender, RoutedPropertyChangedEventArgs<Color> e)
+	{
+		if (_updatingCustomAccent) return;
+		_updatingCustomAccent = true;
+		Color c = e.NewValue;
+		CustomAccentLightSwatch.Background = new SolidColorBrush(c);
+		CustomAccentLightHex.Text = c.ToString();
+		SetSettingsPreview(Color.FromArgb(byte.MaxValue, 13, 13, 13), Color.FromArgb(byte.MaxValue, 26, 26, 46), Color.FromArgb(byte.MaxValue, 13, 13, 13));
+		SetPendingAccent(CustomAccentHex.Text, CustomAccentLightHex.Text);
+		_updatingCustomAccent = false;
 	}
 
 	private void AnimationsToggle_Changed(object sender, RoutedEventArgs e)

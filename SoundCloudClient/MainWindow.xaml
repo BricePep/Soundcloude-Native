@@ -1179,7 +1179,12 @@
                                                     <TextBlock Text="Основной акцент" Foreground="#EEFFFFFF" FontSize="12" FontWeight="Medium"/>
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <Border x:Name="CustomAccentSwatch" Width="28" Height="28" CornerRadius="6" Background="#FF7A00" Margin="0,0,8,0" Cursor="Hand" MouseDown="AccentSwatch_Click"/>
+                                                    <Border x:Name="CustomAccentSwatch" Width="28" Height="28" CornerRadius="6" Background="#FF7A00" Margin="0,0,8,0" Cursor="Hand" MouseLeftButtonUp="AccentSwatch_Click"/>
+                                                    <Popup x:Name="AccentPickerPopup" PlacementTarget="{Binding ElementName=CustomAccentSwatch}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                                                        <Border Background="#FF1A1A1A" CornerRadius="12" Padding="12" BorderBrush="#33FFFFFF" BorderThickness="1">
+                                                            <local:HsvColorPicker x:Name="AccentPicker" SelectedColorChanged="AccentPicker_SelectedColorChanged"/>
+                                                        </Border>
+                                                    </Popup>
                                                     <TextBox x:Name="CustomAccentHex" Text="#FF7A00" Foreground="White" Background="#0AFFFFFF" BorderBrush="#15FFFFFF" BorderThickness="1" Padding="6,4" FontSize="11" FontFamily="Consolas" Width="90" VerticalContentAlignment="Center" TextChanged="CustomAccentHex_TextChanged"/>
                                                 </StackPanel>
                                             </Grid>
@@ -1189,7 +1194,12 @@
                                                     <TextBlock Text="Светлый акцент" Foreground="#EEFFFFFF" FontSize="12" FontWeight="Medium"/>
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <Border x:Name="CustomAccentLightSwatch" Width="28" Height="28" CornerRadius="6" Background="#FF9E2E" Margin="0,0,8,0" Cursor="Hand" MouseDown="AccentLightSwatch_Click"/>
+                                                    <Border x:Name="CustomAccentLightSwatch" Width="28" Height="28" CornerRadius="6" Background="#FF9E2E" Margin="0,0,8,0" Cursor="Hand" MouseLeftButtonUp="AccentLightSwatch_Click"/>
+                                                    <Popup x:Name="AccentLightPickerPopup" PlacementTarget="{Binding ElementName=CustomAccentLightSwatch}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                                                        <Border Background="#FF1A1A1A" CornerRadius="12" Padding="12" BorderBrush="#33FFFFFF" BorderThickness="1">
+                                                            <local:HsvColorPicker x:Name="AccentLightPicker" SelectedColorChanged="AccentLightPicker_SelectedColorChanged"/>
+                                                        </Border>
+                                                    </Popup>
                                                     <TextBox x:Name="CustomAccentLightHex" Text="#FF9E2E" Foreground="White" Background="#0AFFFFFF" BorderBrush="#15FFFFFF" BorderThickness="1" Padding="6,4" FontSize="11" FontFamily="Consolas" Width="90" VerticalContentAlignment="Center" TextChanged="CustomAccentLightHex_TextChanged"/>
                                                 </StackPanel>
                                             </Grid>
@@ -1258,7 +1268,7 @@
                                             <TextBlock Text="Интеграции" Foreground="White" FontSize="14" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
                                         </StackPanel>
 
-                                        <Grid Margin="0,0,0,12">
+                                        <Grid Margin="0,0,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Text="Discord Rich Presence" Foreground="#EEFFFFFF" FontSize="13" FontWeight="Medium"/>
@@ -1266,10 +1276,18 @@
                                             </StackPanel>
                                             <CheckBox x:Name="DiscordToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" IsChecked="True" Checked="DiscordToggle_Changed" Unchecked="DiscordToggle_Changed"/>
                                         </Grid>
+                                    </StackPanel>
+                                </Border>
 
-                                        <Border Height="1" Background="#10FFFFFF" Margin="0,0,0,12"/>
+                                <!-- ═══ Интерфейс ═══ -->
+                                <Border Background="#0AFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="14" Padding="22,18" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                            <materialDesign:PackIcon Kind="TuneVertical" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Интерфейс" Foreground="White" FontSize="14" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
 
-                                        <Grid>
+                                        <Grid Margin="0,0,0,12">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Text="Анимации интерфейса" Foreground="#EEFFFFFF" FontSize="13" FontWeight="Medium"/>
