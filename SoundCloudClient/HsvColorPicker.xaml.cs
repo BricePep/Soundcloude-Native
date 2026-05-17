@@ -54,7 +54,7 @@ namespace SoundCloudClient
             HueCanvas.MouseMove += HueCanvas_MouseMove;
             HueCanvas.MouseUp += HueCanvas_MouseUp;
 
-            Loaded += (_, __) => UpdateFromHsv();
+            Loaded += (_, __) => UpdateVisuals(); // update cursor/marker positions without raising event
         }
 
         // ═══ SV square interaction ═══
@@ -110,6 +110,23 @@ namespace SoundCloudClient
         {
             _hue = Math.Clamp(p.Y / 180.0 * 360.0, 0, 360);
             UpdateFromHsv();
+        }
+
+        // ═══ Update visuals only (no event) ═══
+        private void UpdateVisuals()
+        {
+            _updating = true;
+            var pureColor = HsvToRgb(_hue, 1.0, 1.0);
+            HueFill.Color = pureColor;
+            var cx = _sat * 180 - 8;
+            var cy = (1.0 - _val) * 180 - 8;
+            SvCursor.SetValue(Canvas.LeftProperty, cx);
+            SvCursor.SetValue(Canvas.TopProperty, cy);
+            SvCursorShadow.SetValue(Canvas.LeftProperty, cx + 1);
+            SvCursorShadow.SetValue(Canvas.TopProperty, cy + 1);
+            var hy = (_hue / 360.0) * 180 - 4;
+            HueMarker.SetValue(Canvas.TopProperty, hy);
+            _updating = false;
         }
 
         // ═══ Update everything from HSV ═══

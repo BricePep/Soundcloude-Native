@@ -20,11 +20,14 @@
             <TaskbarItemInfo.ThumbButtonInfos>
                 <ThumbButtonInfoCollection>
                     <ThumbButtonInfo x:Name="TaskbarPrev" Description="Предыдущий трек"
-                                     Command="{x:Static local:MainWindow.TaskbarPrevCommand}"/>
+                                     Command="{x:Static local:MainWindow.TaskbarPrevCommand}"
+                                     DismissWhenClicked="True"/>
                     <ThumbButtonInfo x:Name="TaskbarPlayPause" Description="Пауза"
-                                     Command="{x:Static local:MainWindow.TaskbarPlayPauseCommand}"/>
+                                     Command="{x:Static local:MainWindow.TaskbarPlayPauseCommand}"
+                                     DismissWhenClicked="False"/>
                     <ThumbButtonInfo x:Name="TaskbarNext" Description="Следующий трек"
-                                     Command="{x:Static local:MainWindow.TaskbarNextCommand}"/>
+                                     Command="{x:Static local:MainWindow.TaskbarNextCommand}"
+                                     DismissWhenClicked="True"/>
                 </ThumbButtonInfoCollection>
             </TaskbarItemInfo.ThumbButtonInfos>
         </TaskbarItemInfo>
@@ -223,18 +226,10 @@
                     <Setter.Value>
                         <ControlTemplate TargetType="Slider">
                             <Grid Width="34" SnapsToDevicePixels="True">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="*"/>
-                                </Grid.RowDefinitions>
-                                <!-- Фоновый трек (тонкая вертикальная линия) -->
-                                <Border Width="3" Background="#18FFFFFF" CornerRadius="2" HorizontalAlignment="Center" VerticalAlignment="Stretch"/>
-                                <!-- Линия нуля (0 dB) -->
-                                <Border Width="11" Height="1" Background="#33FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                <!-- Цветная часть трека (от нуля до thumb) -->
-                                <Border x:Name="EqFillTrack" Width="3" Background="{DynamicResource AccentBrush}" CornerRadius="2" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <!-- Высота и позиция задаются через converter или code-behind -->
-                                </Border>
-                                <!-- Track для перетаскивания -->
+                                <!-- Фоновый трек -->
+                                <Border Width="4" Background="#18FFFFFF" CornerRadius="2" HorizontalAlignment="Center" VerticalAlignment="Stretch"/>
+                                <!-- Линия нуля -->
+                                <Border Width="10" Height="1" Background="#25FFFFFF" CornerRadius="0.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 <Track x:Name="PART_Track">
                                     <Track.DecreaseRepeatButton>
                                         <RepeatButton Command="Slider.DecreaseLarge" Focusable="False" IsTabStop="False" OverridesDefaultStyle="True">
@@ -247,23 +242,19 @@
                                         </RepeatButton>
                                     </Track.IncreaseRepeatButton>
                                     <Track.Thumb>
-                                        <Thumb Width="14" Height="14">
+                                        <Thumb Width="16" Height="16">
                                             <Thumb.Template>
                                                 <ControlTemplate TargetType="Thumb">
                                                     <Grid>
-                                                        <Ellipse x:Name="ThumbGlow" Width="22" Height="22" Fill="{DynamicResource AccentBrush}" Opacity="0.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        <Ellipse Width="10" Height="10" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <Ellipse x:Name="ThumbDot" Width="14" Height="14" Fill="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center">
                                                             <Ellipse.Effect>
-                                                                <DropShadowEffect BlurRadius="4" ShadowDepth="0" Opacity="0.5" Color="Black"/>
+                                                                <DropShadowEffect BlurRadius="8" ShadowDepth="0" Color="{DynamicResource AccentColor}" Opacity="0.35"/>
                                                             </Ellipse.Effect>
                                                         </Ellipse>
                                                     </Grid>
                                                     <ControlTemplate.Triggers>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="ThumbGlow" Property="Opacity" Value="0.4"/>
-                                                        </Trigger>
                                                         <Trigger Property="IsDragging" Value="True">
-                                                            <Setter TargetName="ThumbGlow" Property="Opacity" Value="0.55"/>
+                                                            <Setter TargetName="ThumbDot" Property="Fill" Value="White"/>
                                                         </Trigger>
                                                     </ControlTemplate.Triggers>
                                                 </ControlTemplate>
@@ -735,35 +726,14 @@
                                                         <!-- Эквалайзер (когда играет) -->
                                                         <Border x:Name="PlayingIndicator" Background="#C0000000" Visibility="Collapsed" CornerRadius="6">
                                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                                <Border Width="3" Height="14" Background="{DynamicResource AccentBrush}" CornerRadius="1.5" Margin="1,0" RenderTransformOrigin="0.5,1">
-                                                                    <Border.RenderTransform><ScaleTransform ScaleY="1"/></Border.RenderTransform>
-                                                                    <Border.Triggers>
-                                                                        <EventTrigger RoutedEvent="Loaded">
-                                                                            <BeginStoryboard><Storyboard RepeatBehavior="Forever" AutoReverse="True">
-                                                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.4" To="1" Duration="0:0:0.4"/>
-                                                                            </Storyboard></BeginStoryboard>
-                                                                        </EventTrigger>
-                                                                    </Border.Triggers>
+                                                                <Border x:Name="EqBar1" Width="3" Height="14" Background="{DynamicResource AccentBrush}" CornerRadius="1.5" Margin="1,0" RenderTransformOrigin="0.5,1">
+                                                                    <Border.RenderTransform><ScaleTransform x:Name="EqBar1Scale" ScaleY="1"/></Border.RenderTransform>
                                                                 </Border>
-                                                                <Border Width="3" Height="14" Background="{DynamicResource AccentBrush}" CornerRadius="1.5" Margin="1,0" RenderTransformOrigin="0.5,1">
-                                                                    <Border.RenderTransform><ScaleTransform ScaleY="1"/></Border.RenderTransform>
-                                                                    <Border.Triggers>
-                                                                        <EventTrigger RoutedEvent="Loaded">
-                                                                            <BeginStoryboard><Storyboard RepeatBehavior="Forever" AutoReverse="True" BeginTime="0:0:0.15">
-                                                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="1" To="0.3" Duration="0:0:0.5"/>
-                                                                            </Storyboard></BeginStoryboard>
-                                                                        </EventTrigger>
-                                                                    </Border.Triggers>
+                                                                <Border x:Name="EqBar2" Width="3" Height="14" Background="{DynamicResource AccentBrush}" CornerRadius="1.5" Margin="1,0" RenderTransformOrigin="0.5,1">
+                                                                    <Border.RenderTransform><ScaleTransform x:Name="EqBar2Scale" ScaleY="1"/></Border.RenderTransform>
                                                                 </Border>
-                                                                <Border Width="3" Height="14" Background="{DynamicResource AccentBrush}" CornerRadius="1.5" Margin="1,0" RenderTransformOrigin="0.5,1">
-                                                                    <Border.RenderTransform><ScaleTransform ScaleY="1"/></Border.RenderTransform>
-                                                                    <Border.Triggers>
-                                                                        <EventTrigger RoutedEvent="Loaded">
-                                                                            <BeginStoryboard><Storyboard RepeatBehavior="Forever" AutoReverse="True" BeginTime="0:0:0.3">
-                                                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.5" To="1" Duration="0:0:0.45"/>
-                                                                            </Storyboard></BeginStoryboard>
-                                                                        </EventTrigger>
-                                                                    </Border.Triggers>
+                                                                <Border x:Name="EqBar3" Width="3" Height="14" Background="{DynamicResource AccentBrush}" CornerRadius="1.5" Margin="1,0" RenderTransformOrigin="0.5,1">
+                                                                    <Border.RenderTransform><ScaleTransform x:Name="EqBar3Scale" ScaleY="1"/></Border.RenderTransform>
                                                                 </Border>
                                                             </StackPanel>
                                                         </Border>
@@ -863,6 +833,18 @@
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding IsCurrentlyPlaying}" Value="True">
                                                 <Setter TargetName="PlayingIndicator" Property="Visibility" Value="Visible"/>
+                                                <DataTrigger.EnterActions>
+                                                    <BeginStoryboard x:Name="EqAnimStoryboard">
+                                                        <Storyboard RepeatBehavior="Forever">
+                                                            <DoubleAnimation Storyboard.TargetName="EqBar1Scale" Storyboard.TargetProperty="ScaleY" From="0.4" To="1" Duration="0:0:0.4" AutoReverse="True"/>
+                                                            <DoubleAnimation Storyboard.TargetName="EqBar2Scale" Storyboard.TargetProperty="ScaleY" From="1" To="0.3" Duration="0:0:0.5" AutoReverse="True" BeginTime="0:0:0.15"/>
+                                                            <DoubleAnimation Storyboard.TargetName="EqBar3Scale" Storyboard.TargetProperty="ScaleY" From="0.5" To="1" Duration="0:0:0.45" AutoReverse="True" BeginTime="0:0:0.3"/>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </DataTrigger.EnterActions>
+                                                <DataTrigger.ExitActions>
+                                                    <StopStoryboard BeginStoryboardName="EqAnimStoryboard"/>
+                                                </DataTrigger.ExitActions>
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding IsInPlaylist}" Value="True">
                                                 <Setter TargetName="RemoveFromPlBtn" Property="Visibility" Value="Visible"/>
@@ -874,6 +856,9 @@
                                                 </MultiDataTrigger.Conditions>
                                                 <Setter TargetName="PlayingIndicator" Property="Visibility" Value="Collapsed"/>
                                                 <Setter TargetName="PausedIndicator" Property="Visibility" Value="Visible"/>
+                                                <MultiDataTrigger.EnterActions>
+                                                    <StopStoryboard BeginStoryboardName="EqAnimStoryboard"/>
+                                                </MultiDataTrigger.EnterActions>
                                             </MultiDataTrigger>
                                         </DataTemplate.Triggers>
                                     </DataTemplate>
@@ -1659,48 +1644,43 @@
             </Grid>
 
             <!-- ═══ EQ Popup ═══ -->
-            <Popup x:Name="EqPopup" PlacementTarget="{Binding ElementName=EqButton}" Placement="Top" IsOpen="False" AllowsTransparency="True" PopupAnimation="Slide" VerticalOffset="-8">
-                <Border Background="#E80E0E0E" CornerRadius="14" Padding="0" BorderThickness="1" BorderBrush="#22FFFFFF" Margin="0,0,0,4">
+            <Popup x:Name="EqPopup" PlacementTarget="{Binding ElementName=EqButton}" Placement="Top" IsOpen="False" AllowsTransparency="True" PopupAnimation="Fade" VerticalOffset="-8">
+                <Border Background="#FF0E0E0E" CornerRadius="16" Padding="0" BorderThickness="1" BorderBrush="#25FFFFFF" Margin="0,0,0,4">
                     <Border.Effect>
-                        <DropShadowEffect BlurRadius="24" ShadowDepth="2" Opacity="0.5" Color="Black"/>
+                        <DropShadowEffect BlurRadius="30" ShadowDepth="4" Opacity="0.6" Color="Black"/>
                     </Border.Effect>
                     <StackPanel>
-                        <!-- Hero-заголовок -->
-                        <Border CornerRadius="14,14,0,0" Padding="18,14,18,12">
+                        <!-- Hero-заголовок с градиентом -->
+                        <Border CornerRadius="16,16,0,0" Padding="20,16,20,14">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#1AFFFFFF" Offset="0"/>
-                                    <GradientStop Color="#0AFFFFFF" Offset="1"/>
+                                    <GradientStop Color="{DynamicResource AccentLightColor}" Offset="0"/>
+                                    <GradientStop Color="{DynamicResource AccentColor}" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                <Border Width="28" Height="28" CornerRadius="14" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0">
-                                    <Border.Effect>
-                                        <DropShadowEffect BlurRadius="10" ShadowDepth="0" Color="{DynamicResource AccentColor}" Opacity="0.35"/>
-                                    </Border.Effect>
-                                    <materialDesign:PackIcon Kind="Equalizer" Width="16" Height="16" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <TextBlock Text="Эквалайзер" Foreground="White" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
-                                <TextBlock Text="10-полосный" Foreground="#66FFFFFF" FontSize="10" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                <materialDesign:PackIcon Kind="Equalizer" Width="18" Height="18" Foreground="White" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock Text="Эквалайзер" Foreground="White" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <TextBlock Text="10-полосный" Foreground="#BBFFFFFF" FontSize="10" VerticalAlignment="Center" Margin="10,0,0,0"/>
                             </StackPanel>
                         </Border>
 
                         <!-- Пресеты -->
-                        <Border Padding="14,8,14,6">
+                        <Border Padding="16,10,16,8">
                             <StackPanel>
-                                <TextBlock Text="ПРЕСЕТЫ" Foreground="#55FFFFFF" FontSize="8" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                                <UniformGrid Columns="5" Rows="1" HorizontalAlignment="Center">
-                                    <Button Tag="Flat" Click="EqPreset_Flat" Margin="2,0" Cursor="Hand"><Button.Template><ControlTemplate TargetType="Button"><Border x:Name="Bd" Background="#0AFFFFFF" CornerRadius="6" Padding="0,5" Margin="0,0,2,0"><TextBlock Text="Flat" Foreground="#AAFFFFFF" FontSize="10" HorizontalAlignment="Center" FontWeight="Medium"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#1AFFFFFF"/><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template></Button>
-                                    <Button Tag="Bass" Click="EqPreset_Bass" Margin="2,0" Cursor="Hand"><Button.Template><ControlTemplate TargetType="Button"><Border x:Name="Bd" Background="#0AFFFFFF" CornerRadius="6" Padding="0,5" Margin="0,0,2,0"><TextBlock Text="Bass" Foreground="#AAFFFFFF" FontSize="10" HorizontalAlignment="Center" FontWeight="Medium"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#1AFFFFFF"/><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template></Button>
-                                    <Button Tag="Treble" Click="EqPreset_Treble" Margin="2,0" Cursor="Hand"><Button.Template><ControlTemplate TargetType="Button"><Border x:Name="Bd" Background="#0AFFFFFF" CornerRadius="6" Padding="0,5" Margin="0,0,2,0"><TextBlock Text="Treble" Foreground="#AAFFFFFF" FontSize="10" HorizontalAlignment="Center" FontWeight="Medium"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#1AFFFFFF"/><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template></Button>
-                                    <Button Tag="Vocal" Click="EqPreset_Vocal" Margin="2,0" Cursor="Hand"><Button.Template><ControlTemplate TargetType="Button"><Border x:Name="Bd" Background="#0AFFFFFF" CornerRadius="6" Padding="0,5" Margin="0,0,2,0"><TextBlock Text="Vocal" Foreground="#AAFFFFFF" FontSize="10" HorizontalAlignment="Center" FontWeight="Medium"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#1AFFFFFF"/><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template></Button>
-                                    <Button Tag="Loud" Click="EqPreset_Loud" Margin="2,0" Cursor="Hand"><Button.Template><ControlTemplate TargetType="Button"><Border x:Name="Bd" Background="#0AFFFFFF" CornerRadius="6" Padding="0,5"><TextBlock Text="Loud" Foreground="#AAFFFFFF" FontSize="10" HorizontalAlignment="Center" FontWeight="Medium"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#1AFFFFFF"/><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template></Button>
-                                </UniformGrid>
+                                <TextBlock Text="ПРЕСЕТЫ" Foreground="#55FFFFFF" FontSize="8" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <Button Tag="Flat" Click="EqPreset_Flat" Margin="3,0" Cursor="Hand"><Button.Template><ControlTemplate TargetType="Button"><Border x:Name="Bd" Background="#0CFFFFFF" CornerRadius="10" Padding="12,7" BorderBrush="Transparent" BorderThickness="1"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Minus" Width="10" Height="10" Foreground="#66FFFFFF" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Flat" Foreground="#BBFFFFFF" FontSize="10" FontWeight="Medium" VerticalAlignment="Center"/></StackPanel></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}"/><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template></Button>
+                                    <Button Tag="Bass" Click="EqPreset_Bass" Margin="3,0" Cursor="Hand"><Button.Template><ControlTemplate TargetType="Button"><Border x:Name="Bd" Background="#0CFFFFFF" CornerRadius="10" Padding="12,7" BorderBrush="Transparent" BorderThickness="1"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Speaker" Width="10" Height="10" Foreground="#66FFFFFF" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Bass" Foreground="#BBFFFFFF" FontSize="10" FontWeight="Medium" VerticalAlignment="Center"/></StackPanel></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}"/><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template></Button>
+                                    <Button Tag="Treble" Click="EqPreset_Treble" Margin="3,0" Cursor="Hand"><Button.Template><ControlTemplate TargetType="Button"><Border x:Name="Bd" Background="#0CFFFFFF" CornerRadius="10" Padding="12,7" BorderBrush="Transparent" BorderThickness="1"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Waveform" Width="10" Height="10" Foreground="#66FFFFFF" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Treble" Foreground="#BBFFFFFF" FontSize="10" FontWeight="Medium" VerticalAlignment="Center"/></StackPanel></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}"/><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template></Button>
+                                    <Button Tag="Vocal" Click="EqPreset_Vocal" Margin="3,0" Cursor="Hand"><Button.Template><ControlTemplate TargetType="Button"><Border x:Name="Bd" Background="#0CFFFFFF" CornerRadius="10" Padding="12,7" BorderBrush="Transparent" BorderThickness="1"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Microphone" Width="10" Height="10" Foreground="#66FFFFFF" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Vocal" Foreground="#BBFFFFFF" FontSize="10" FontWeight="Medium" VerticalAlignment="Center"/></StackPanel></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}"/><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template></Button>
+                                    <Button Tag="Loud" Click="EqPreset_Loud" Margin="3,0" Cursor="Hand"><Button.Template><ControlTemplate TargetType="Button"><Border x:Name="Bd" Background="#0CFFFFFF" CornerRadius="10" Padding="12,7" BorderBrush="Transparent" BorderThickness="1"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="VolumeHigh" Width="10" Height="10" Foreground="#66FFFFFF" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBlock Text="Loud" Foreground="#BBFFFFFF" FontSize="10" FontWeight="Medium" VerticalAlignment="Center"/></StackPanel></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}"/><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template></Button>
+                                </StackPanel>
                             </StackPanel>
                         </Border>
 
-                        <!-- dB шкала -->
-                        <Grid Margin="14,0,14,4" HorizontalAlignment="Center">
+                        <!-- dB шкала + слайдеры -->
+                        <Grid Margin="16,0,16,8" HorizontalAlignment="Center">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="18"/>
                                 <ColumnDefinition Width="*"/>
@@ -1712,22 +1692,22 @@
                             </StackPanel>
                             <!-- Слайдеры -->
                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
-                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal0" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,3"/><Slider x:Name="EqSlider0" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="110" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="32" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel>
-                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal1" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,3"/><Slider x:Name="EqSlider1" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="110" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="64" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel>
-                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal2" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,3"/><Slider x:Name="EqSlider2" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="110" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="125" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel>
-                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal3" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,3"/><Slider x:Name="EqSlider3" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="110" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="250" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel>
-                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal4" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,3"/><Slider x:Name="EqSlider4" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="110" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="500" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel>
-                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal5" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,3"/><Slider x:Name="EqSlider5" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="110" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="1k" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel>
-                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal6" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,3"/><Slider x:Name="EqSlider6" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="110" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="2k" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel>
-                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal7" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,3"/><Slider x:Name="EqSlider7" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="110" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="4k" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel>
-                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal8" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,3"/><Slider x:Name="EqSlider8" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="110" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="8k" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel>
-                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal9" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,3"/><Slider x:Name="EqSlider9" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="110" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="16k" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,5,0,0"/></StackPanel>
+                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal0" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,4"/><Slider x:Name="EqSlider0" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="120" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="32" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal1" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,4"/><Slider x:Name="EqSlider1" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="120" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="64" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal2" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,4"/><Slider x:Name="EqSlider2" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="120" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="125" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal3" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,4"/><Slider x:Name="EqSlider3" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="120" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="250" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal4" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,4"/><Slider x:Name="EqSlider4" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="120" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="500" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal5" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,4"/><Slider x:Name="EqSlider5" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="120" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="1k" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal6" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,4"/><Slider x:Name="EqSlider6" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="120" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="2k" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal7" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,4"/><Slider x:Name="EqSlider7" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="120" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="4k" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal8" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,4"/><Slider x:Name="EqSlider8" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="120" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="8k" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+                                <StackPanel Width="36" HorizontalAlignment="Center" Margin="1,0"><TextBlock x:Name="EqVal9" Text="0" Foreground="{DynamicResource AccentBrush}" FontSize="9" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,4"/><Slider x:Name="EqSlider9" Minimum="-12" Maximum="12" Value="0" Orientation="Vertical" Height="120" Style="{StaticResource EqVerticalSlider}" ValueChanged="EqSlider_ValueChanged"/><TextBlock Text="16k" Foreground="#55FFFFFF" FontSize="8" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
                             </StackPanel>
                         </Grid>
 
                         <!-- Кнопка сброса -->
-                        <Border Padding="14,0,14,12">
-                            <Button Click="EqReset_Click" Cursor="Hand" HorizontalAlignment="Center"><Button.Template><ControlTemplate TargetType="Button"><Border x:Name="Bd" Background="#0AFFFFFF" BorderBrush="#15FFFFFF" BorderThickness="1" CornerRadius="8" Padding="16,6"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Refresh" Width="12" Height="12" Foreground="#88FFFFFF" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBlock Text="Сбросить" Foreground="#99FFFFFF" FontSize="10" FontWeight="Medium" VerticalAlignment="Center"/></StackPanel></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#15FFFFFF"/><Setter TargetName="Bd" Property="BorderBrush" Value="#25FFFFFF"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template></Button>
+                        <Border Padding="16,0,16,14">
+                            <Button Click="EqReset_Click" Cursor="Hand" HorizontalAlignment="Center"><Button.Template><ControlTemplate TargetType="Button"><Border x:Name="Bd" Background="#0AFFFFFF" BorderBrush="#15FFFFFF" BorderThickness="1" CornerRadius="8" Padding="18,7"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Refresh" Width="12" Height="12" Foreground="#88FFFFFF" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBlock Text="Сбросить" Foreground="#99FFFFFF" FontSize="10" FontWeight="Medium" VerticalAlignment="Center"/></StackPanel></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#15FFFFFF"/><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template></Button>
                         </Border>
                     </StackPanel>
                 </Border>

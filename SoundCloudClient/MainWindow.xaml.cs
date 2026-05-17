@@ -197,7 +197,7 @@ public partial class MainWindow : Window
 
 	private string _pendingAccentLight = "#FFFF9E2E";
 
-	private bool _updatingCustomAccent;
+	private bool _updatingCustomAccent = true; // block picker events until init completes
 
 	private double _bgBlurRadius;
 
@@ -425,24 +425,24 @@ public partial class MainWindow : Window
 			TaskbarPrev.ImageSource = RenderPackIconToBitmap(new PackIcon
 			{
 				Kind = PackIconKind.SkipPrevious,
-				Width = 16.0,
-				Height = 16.0,
+				Width = 18.0,
+				Height = 18.0,
 				Foreground = Brushes.White
-			}, 16, 16);
+			}, 18, 18);
 			TaskbarPlayPause.ImageSource = RenderPackIconToBitmap(new PackIcon
 			{
 				Kind = PackIconKind.Play,
-				Width = 16.0,
-				Height = 16.0,
+				Width = 18.0,
+				Height = 18.0,
 				Foreground = Brushes.White
-			}, 16, 16);
+			}, 18, 18);
 			TaskbarNext.ImageSource = RenderPackIconToBitmap(new PackIcon
 			{
 				Kind = PackIconKind.SkipNext,
-				Width = 16.0,
-				Height = 16.0,
+				Width = 18.0,
+				Height = 18.0,
 				Foreground = Brushes.White
-			}, 16, 16);
+			}, 18, 18);
 		}
 		catch
 		{
@@ -451,6 +451,14 @@ public partial class MainWindow : Window
 		UpdateNavHighlight();
 		LoadSettings();
 		LoadBackgroundImage();
+		// Sync HSV pickers with loaded accent BEFORE unblocking events
+		try
+		{
+			if (AccentPicker != null) AccentPicker.SelectedColor = ParseColor(_pendingAccent);
+			if (AccentLightPicker != null) AccentLightPicker.SelectedColor = ParseColor(_pendingAccentLight);
+		}
+		catch { }
+		_updatingCustomAccent = false; // now allow picker events
 		RootBorder.Opacity = 1;
 		try
 		{
@@ -2345,10 +2353,10 @@ public partial class MainWindow : Window
 				TaskbarPlayPause.ImageSource = RenderPackIconToBitmap(new PackIcon
 				{
 					Kind = PackIconKind.Pause,
-					Width = 16.0,
-					Height = 16.0,
+					Width = 18.0,
+					Height = 18.0,
 					Foreground = Brushes.White
-				}, 16, 16);
+				}, 18, 18);
 				TaskbarPlayPause.Description = "Пауза";
 			}
 			else
@@ -2356,10 +2364,10 @@ public partial class MainWindow : Window
 				TaskbarPlayPause.ImageSource = RenderPackIconToBitmap(new PackIcon
 				{
 					Kind = PackIconKind.Play,
-					Width = 16.0,
-					Height = 16.0,
+					Width = 18.0,
+					Height = 18.0,
 					Foreground = Brushes.White
-				}, 16, 16);
+				}, 18, 18);
 				TaskbarPlayPause.Description = "Воспроизвести";
 			}
 		}
@@ -2370,13 +2378,24 @@ public partial class MainWindow : Window
 
 	private BitmapSource RenderPackIconToBitmap(PackIcon icon, int width, int height)
 	{
-		icon.Measure(new Size(width, height));
-		icon.Arrange(new Rect(0.0, 0.0, width, height));
+		// Use larger render size for sharper icons, then scale down
+		int renderSize = width * 2;
+		icon.Width = renderSize;
+		icon.Height = renderSize;
+		icon.Measure(new Size(renderSize, renderSize));
+		icon.Arrange(new Rect(0.0, 0.0, renderSize, renderSize));
 		icon.UpdateLayout();
-		RenderTargetBitmap renderTargetBitmap = new RenderTargetBitmap(width, height, 96.0, 96.0, PixelFormats.Pbgra32);
-		renderTargetBitmap.Render(icon);
-		renderTargetBitmap.Freeze();
-		return renderTargetBitmap;
+		RenderTargetBitmap rtb = new RenderTargetBitmap(renderSize, renderSize, 96.0, 96.0, PixelFormats.Pbgra32);
+		rtb.Render(icon);
+		rtb.Freeze();
+		// Scale down to target size for crisp result
+		RenderTargetBitmap final = new RenderTargetBitmap(width, height, 96.0, 96.0, PixelFormats.Pbgra32);
+		Image img = new Image { Source = rtb, Width = width, Height = height };
+		img.Measure(new Size(width, height));
+		img.Arrange(new Rect(0, 0, width, height));
+		final.Render(img);
+		final.Freeze();
+		return final;
 	}
 
 	private BitmapSource RenderDrawingToBitmap(DrawingImage drawingImage, int width, int height)
@@ -3224,6 +3243,7 @@ public partial class MainWindow : Window
 			SettingsPreviewStop2.Color = brush.GradientStops[1].Color;
 			SettingsPreviewStop3.Color = brush.GradientStops[2].Color;
 		}
+		_updatingCustomAccent = true;
 		if (CustomAccentHex != null)
 		{
 			CustomAccentHex.Text = _pendingAccent;
@@ -3232,6 +3252,14 @@ public partial class MainWindow : Window
 		{
 			CustomAccentLightHex.Text = _pendingAccentLight;
 		}
+		// Sync HSV pickers with current accent so they don't fire stale events
+		try
+		{
+			if (AccentPicker != null) AccentPicker.SelectedColor = ParseColor(_pendingAccent);
+			if (AccentLightPicker != null) AccentLightPicker.SelectedColor = ParseColor(_pendingAccentLight);
+		}
+		catch { }
+		_updatingCustomAccent = false;
 		LoadSettingsBgPreview();
 	}
 
@@ -3763,7 +3791,6 @@ public partial class MainWindow : Window
 		Color c = e.NewValue;
 		CustomAccentSwatch.Background = new SolidColorBrush(c);
 		CustomAccentHex.Text = c.ToString();
-		SetSettingsPreview(Color.FromArgb(byte.MaxValue, 13, 13, 13), Color.FromArgb(byte.MaxValue, 26, 26, 46), Color.FromArgb(byte.MaxValue, 13, 13, 13));
 		SetPendingAccent(CustomAccentHex.Text, CustomAccentLightHex.Text);
 		_updatingCustomAccent = false;
 	}
@@ -3775,7 +3802,6 @@ public partial class MainWindow : Window
 		Color c = e.NewValue;
 		CustomAccentLightSwatch.Background = new SolidColorBrush(c);
 		CustomAccentLightHex.Text = c.ToString();
-		SetSettingsPreview(Color.FromArgb(byte.MaxValue, 13, 13, 13), Color.FromArgb(byte.MaxValue, 26, 26, 46), Color.FromArgb(byte.MaxValue, 13, 13, 13));
 		SetPendingAccent(CustomAccentHex.Text, CustomAccentLightHex.Text);
 		_updatingCustomAccent = false;
 	}
@@ -3791,16 +3817,17 @@ public partial class MainWindow : Window
 		{
 			return;
 		}
+		_updatingCustomAccent = true;
 		try
 		{
 			Color c = (Color)ColorConverter.ConvertFromString(CustomAccentHex.Text);
 			CustomAccentSwatch.Background = new SolidColorBrush(c);
-			SetSettingsPreview(Color.FromArgb(byte.MaxValue, 13, 13, 13), Color.FromArgb(byte.MaxValue, 26, 26, 46), Color.FromArgb(byte.MaxValue, 13, 13, 13));
 			SetPendingAccent(CustomAccentHex.Text, CustomAccentLightHex.Text);
 		}
 		catch
 		{
 		}
+		_updatingCustomAccent = false;
 	}
 
 	private void CustomAccentLightHex_TextChanged(object sender, TextChangedEventArgs e)
@@ -3809,16 +3836,17 @@ public partial class MainWindow : Window
 		{
 			return;
 		}
+		_updatingCustomAccent = true;
 		try
 		{
 			Color c = (Color)ColorConverter.ConvertFromString(CustomAccentLightHex.Text);
 			CustomAccentLightSwatch.Background = new SolidColorBrush(c);
-			SetSettingsPreview(Color.FromArgb(byte.MaxValue, 13, 13, 13), Color.FromArgb(byte.MaxValue, 26, 26, 46), Color.FromArgb(byte.MaxValue, 13, 13, 13));
 			SetPendingAccent(CustomAccentHex.Text, CustomAccentLightHex.Text);
 		}
 		catch
 		{
 		}
+		_updatingCustomAccent = false;
 	}
 
 	private void CustomThemeApply_Click(object sender, RoutedEventArgs e)
@@ -3829,7 +3857,6 @@ public partial class MainWindow : Window
 			string lightHex = CustomAccentLightHex.Text;
 			ColorConverter.ConvertFromString(accentHex);
 			ColorConverter.ConvertFromString(lightHex);
-			SetSettingsPreview(Color.FromArgb(byte.MaxValue, 13, 13, 13), Color.FromArgb(byte.MaxValue, 26, 26, 46), Color.FromArgb(byte.MaxValue, 13, 13, 13));
 			SetPendingAccent(accentHex, lightHex);
 		}
 		catch
@@ -3877,13 +3904,23 @@ public partial class MainWindow : Window
 
 	private void SettingsApply_Click(object sender, RoutedEventArgs e)
 	{
-		LinearGradientBrush newBrush = new LinearGradientBrush();
-		newBrush.StartPoint = new Point(0.0, 0.0);
-		newBrush.EndPoint = new Point(1.0, 1.0);
-		newBrush.GradientStops.Add(new GradientStop(SettingsPreviewStop1.Color, 0.0));
-		newBrush.GradientStops.Add(new GradientStop(SettingsPreviewStop2.Color, 0.5));
-		newBrush.GradientStops.Add(new GradientStop(SettingsPreviewStop3.Color, 1.0));
-		GradientOverlay.Background = newBrush;
+		// Only update gradient if user explicitly clicked a theme card (preview stops differ from current)
+		if (GradientOverlay?.Background is LinearGradientBrush currentBrush && currentBrush.GradientStops.Count >= 3)
+		{
+			bool themeChanged = SettingsPreviewStop1.Color != currentBrush.GradientStops[0].Color
+				|| SettingsPreviewStop2.Color != currentBrush.GradientStops[1].Color
+				|| SettingsPreviewStop3.Color != currentBrush.GradientStops[2].Color;
+
+			if (themeChanged)
+			{
+				GradientOverlay.Background = new LinearGradientBrush
+				{
+					StartPoint = new Point(0, 0),
+					EndPoint = new Point(1, 1),
+					GradientStops = { new GradientStop(SettingsPreviewStop1.Color, 0), new GradientStop(SettingsPreviewStop2.Color, 0.5), new GradientStop(SettingsPreviewStop3.Color, 1) }
+				};
+			}
+		}
 		ApplyAccentColors(_pendingAccent, _pendingAccentLight);
 		_bgBlurRadius = ((BgBlurSlider != null) ? BgBlurSlider.Value : 0.0);
 		_bgDarken = ((BgDarkenSlider != null) ? (BgDarkenSlider.Value / 100.0) : 0.5);
