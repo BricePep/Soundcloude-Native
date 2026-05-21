@@ -196,6 +196,7 @@ public partial class MainWindow : Window
 	private double _volumeBeforeMute = 50.0;
 
 	private DispatcherTimer? _toggleDebounceTimer;
+	private int _unsavedDialogResult; // 0=none, 1=save, 2=discard, 3=cancel
 
 	private bool _settingsDirty;
 
@@ -685,7 +686,7 @@ public partial class MainWindow : Window
 	private void NavHome_Click(object sender, RoutedEventArgs e)
 	{
 		HideLyricsPanel();
-		HideSettingsPanel();
+		if (!HideSettingsPanel()) return;
 		_currentNavSection = "home";
 		_currentPlaylistName = null;
 		UpdateNavHighlight();
@@ -854,7 +855,7 @@ public partial class MainWindow : Window
 	private void NavSearch_Click(object sender, RoutedEventArgs e)
 	{
 		HideLyricsPanel();
-		HideSettingsPanel();
+		if (!HideSettingsPanel()) return;
 		_currentNavSection = "search";
 		_currentPlaylistName = null;
 		UpdateNavHighlight();
@@ -866,7 +867,7 @@ public partial class MainWindow : Window
 	private void NavLikes_Click(object sender, RoutedEventArgs e)
 	{
 		HideLyricsPanel();
-		HideSettingsPanel();
+		if (!HideSettingsPanel()) return;
 		_currentNavSection = "likes";
 		_currentPlaylistName = null;
 		UpdateNavHighlight();
@@ -946,7 +947,7 @@ public partial class MainWindow : Window
 	private void NavLibrary_Click(object sender, RoutedEventArgs e)
 	{
 		HideLyricsPanel();
-		HideSettingsPanel();
+		if (!HideSettingsPanel()) return;
 		_currentNavSection = "library";
 		_currentPlaylistName = null;
 		UpdateNavHighlight();
@@ -1070,20 +1071,28 @@ public partial class MainWindow : Window
 		bool collapsed = visibility == Visibility.Collapsed;
 		MenuHeader.Visibility = visibility;
 
+		// Bug report section
+		if (BugReportTextWrap != null) BugReportTextWrap.Visibility = visibility;
 		if (BugReportButton != null)
 		{
 			BugReportButton.ApplyTemplate();
 			TextBlock lbl = BugReportButton.Template.FindName("BugReportLabel", BugReportButton) as TextBlock;
 			PackIcon icn = BugReportButton.Template.FindName("BugReportIcon", BugReportButton) as PackIcon;
-			if (lbl != null)
-			{
-				lbl.Visibility = (collapsed ? Visibility.Collapsed : Visibility.Visible);
-			}
-			if (icn != null)
-			{
-				icn.Margin = (collapsed ? new Thickness(0.0) : new Thickness(0.0, 0.0, 5.0, 0.0));
-			}
+			if (lbl != null) lbl.Visibility = (collapsed ? Visibility.Collapsed : Visibility.Visible);
+			if (icn != null) icn.Margin = (collapsed ? new Thickness(0.0) : new Thickness(0.0, 0.0, 5.0, 0.0));
 		}
+
+		// Suggest section
+		if (SuggestTextWrap != null) SuggestTextWrap.Visibility = visibility;
+		if (SuggestButton != null)
+		{
+			SuggestButton.ApplyTemplate();
+			TextBlock slbl = SuggestButton.Template.FindName("SuggestLabel", SuggestButton) as TextBlock;
+			PackIcon sicn = SuggestButton.Template.FindName("SuggestIcon", SuggestButton) as PackIcon;
+			if (slbl != null) slbl.Visibility = (collapsed ? Visibility.Collapsed : Visibility.Visible);
+			if (sicn != null) sicn.Margin = (collapsed ? new Thickness(0.0) : new Thickness(0.0, 0.0, 5.0, 0.0));
+		}
+
 		UserDisplayName.Visibility = (collapsed ? Visibility.Collapsed : Visibility.Visible);
 		if (collapsed)
 		{
@@ -1222,7 +1231,7 @@ public partial class MainWindow : Window
 			json["minimize_to_tray"] = _minimizeToTray;
 			json["cache_limit_mb"] = _cacheLimitMB;
 			JObject hotkeysObj = new JObject();
-			foreach (KeyValuePair<string, HotkeyBinding> kvp in _hotkeys.Bindings)
+			foreach (KeyValuePair<string, HotkeyBinding> kvp in _hotkeyBindings)
 			{
 				hotkeysObj[kvp.Key] = kvp.Value.ToString();
 			}
@@ -1606,11 +1615,9 @@ public partial class MainWindow : Window
 		}
 		if (_settingsDirty)
 		{
-			var result = MessageBox.Show("У вас есть несохранённые настройки. Сохранить?", "Несохранённые настройки", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
-			if (result == MessageBoxResult.Yes)
-				SettingsApply_Click(sender, e);
-			else if (result == MessageBoxResult.Cancel)
-				return;
+			ShowUnsavedDialog();
+			if (_unsavedDialogResult == 3) return; // cancel
+			if (_unsavedDialogResult == 1) SettingsApply_Click(sender, e);
 		}
 		SaveSettings();
 		_discord.Dispose();
@@ -1629,14 +1636,14 @@ public partial class MainWindow : Window
 		}
 		if (_settingsDirty)
 		{
-			var result = MessageBox.Show("У вас есть несохранённые настройки. Сохранить?", "Несохранённые настройки", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
-			if (result == MessageBoxResult.Yes)
-				SettingsApply_Click(sender, null);
-			else if (result == MessageBoxResult.Cancel)
+			ShowUnsavedDialog();
+			if (_unsavedDialogResult == 3)
 			{
 				e.Cancel = true;
 				return;
 			}
+			if (_unsavedDialogResult == 1)
+				SettingsApply_Click(sender, null);
 		}
 		SaveSettings();
 		_discord.Dispose();
@@ -2166,6 +2173,7 @@ public partial class MainWindow : Window
 			_isPlaying = false;
 			StopPlayback();
 			_currentTrack = track;
+			SaveSettings();
 			track.IsCurrentlyPlaying = true;
 			Track displayedTrack = _tracks.FirstOrDefault((Track t) => t.VideoId == track.VideoId && !t.IsSectionHeader && !t.IsPlaylist);
 			if (displayedTrack != null && displayedTrack != track)
@@ -3355,13 +3363,56 @@ public partial class MainWindow : Window
 			SettingsBgPreviewDarken.Opacity = BgDarkenSlider.Value / 100.0;
 	}
 
-	private void HideSettingsPanel()
+	private bool HideSettingsPanel()
 	{
+		if (_settingsDirty)
+		{
+			ShowUnsavedDialog();
+			if (_unsavedDialogResult == 3) return false; // cancel
+			if (_unsavedDialogResult == 1) SettingsApply_Click(null, null);
+			_settingsDirty = false;
+		}
 		SettingsPanel.Visibility = Visibility.Collapsed;
 		ContentHeader.Visibility = Visibility.Visible;
 		TracksScroll.Visibility = Visibility.Visible;
 		AnimateFadeIn(TracksScroll, 0, 250);
 		AnimateFadeIn(ContentHeader, 0, 200);
+		return true;
+	}
+
+	private void ShowUnsavedDialog()
+	{
+		_unsavedDialogResult = 0;
+		UnsavedDialog.Visibility = Visibility.Visible;
+		// Block until user responds
+		var frame = new DispatcherFrame();
+		UnsavedDialog.Tag = frame;
+		Dispatcher.PushFrame(frame);
+	}
+
+	private void CloseUnsavedDialog()
+	{
+		UnsavedDialog.Visibility = Visibility.Collapsed;
+		if (UnsavedDialog.Tag is DispatcherFrame frame)
+			frame.Continue = false;
+	}
+
+	private void UnsavedSave_Click(object sender, RoutedEventArgs e)
+	{
+		_unsavedDialogResult = 1;
+		CloseUnsavedDialog();
+	}
+
+	private void UnsavedDiscard_Click(object sender, RoutedEventArgs e)
+	{
+		_unsavedDialogResult = 2;
+		CloseUnsavedDialog();
+	}
+
+	private void UnsavedCancel_Click(object sender, RoutedEventArgs e)
+	{
+		_unsavedDialogResult = 3;
+		CloseUnsavedDialog();
 	}
 
 	private void DiscordToggle_Changed(object sender, RoutedEventArgs e)
@@ -3548,6 +3599,7 @@ public partial class MainWindow : Window
 		})
 		{
 			HotkeyBinding binding = _hotkeyBindings.GetValueOrDefault(kvp.Key) ?? kvp.Value;
+			_hotkeyBindings[kvp.Key] = binding;
 			if (callbacks.TryGetValue(kvp.Key, out var cb))
 			{
 				_hotkeys.Register(kvp.Key, binding.Key, binding.Modifiers, cb);
@@ -4459,24 +4511,24 @@ public partial class MainWindow : Window
 	{
 		if (OrbsCanvas == null) return;
 		StopLyricsOrbs();
-		var colors = new[] { "#FF9B5BFF", "#FFCC7B3A", "#FFB388FF", "#FFE0466F" };
-		var bases = new[] { (0.15, 0.25), (0.55, 0.20), (0.30, 0.65), (0.70, 0.60) };
+		var colors = new[] { "#FFCC7B3A", "#FFE08830", "#FFB36B2A", "#FFD4944A" };
+		var bases = new[] { (-0.08, 0.15), (1.05, 0.10), (0.85, 0.85), (-0.05, 0.90) };
 		for (int i = 0; i < 4; i++)
 		{
 			var color = (Color)ColorConverter.ConvertFromString(colors[i]);
 			var orb = new Ellipse
 			{
-				Width = 200 + _orbsRand.Next(60),
-				Height = 200 + _orbsRand.Next(60),
+				Width = 240 + _orbsRand.Next(80),
+				Height = 240 + _orbsRand.Next(80),
 				Fill = new SolidColorBrush(color),
-				Opacity = 0.4 + _orbsRand.NextDouble() * 0.2,
-				Effect = new BlurEffect { Radius = 80 + _orbsRand.Next(30) },
+				Opacity = 0.35 + _orbsRand.NextDouble() * 0.15,
+				Effect = new BlurEffect { Radius = 120 + _orbsRand.Next(40) },
 				RenderTransform = new TranslateTransform()
 			};
 			OrbsCanvas.Children.Add(orb);
 			_orbs.Add(orb);
 		}
-		_orbsTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
+		_orbsTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
 		_orbsTimer.Tick += OrbsTick;
 		_orbsTimer.Start();
 	}
@@ -4487,18 +4539,18 @@ public partial class MainWindow : Window
 		double w = OrbsCanvas.ActualWidth;
 		double h = OrbsCanvas.ActualHeight;
 		if (w <= 0 || h <= 0) return;
-		var bases = new[] { (0.15, 0.25), (0.55, 0.20), (0.30, 0.65), (0.70, 0.60) };
+		var bases = new[] { (-0.08, 0.15), (1.05, 0.10), (0.85, 0.85), (-0.05, 0.90) };
 		for (int i = 0; i < _orbs.Count; i++)
 		{
 			var orb = _orbs[i];
 			var tf = (TranslateTransform)orb.RenderTransform;
-			double speed = 0.04 + i * 0.015;
+			double speed = 0.03 + i * 0.008;
 			double phase = i * 2.1;
 			double cx = bases[i].Item1 * w;
 			double cy = bases[i].Item2 * h;
-			double drift = 30 + i * 10;
-			tf.X = cx + Math.Sin(t * speed + phase) * drift + Math.Cos(t * speed * 0.6 + phase * 0.8) * drift * 0.5;
-			tf.Y = cy + Math.Cos(t * speed * 0.8 + phase) * drift + Math.Sin(t * speed * 0.5 + phase * 1.3) * drift * 0.4;
+			double drift = 20 + i * 5;
+			tf.X = cx + Math.Sin(t * speed + phase) * drift;
+			tf.Y = cy + Math.Cos(t * speed * 0.7 + phase) * drift;
 		}
 	}
 

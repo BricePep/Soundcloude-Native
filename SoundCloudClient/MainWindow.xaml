@@ -608,7 +608,7 @@
                                 <Border Padding="10,10" CornerRadius="10" Background="#0AFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" Margin="0,0,0,4">
                                     <StackPanel>
                                         <StackPanel x:Name="BugReportTextWrap" Orientation="Horizontal" Margin="0,0,0,8">
-                                            <materialDesign:PackIcon Kind="BugOutline" Width="14" Height="14" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Top" Margin="0,1,6,0"/>
+                                            <materialDesign:PackIcon x:Name="BugIcon" Kind="BugOutline" Width="14" Height="14" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Top" Margin="0,1,6,0"/>
                                             <TextBlock x:Name="BugReportText" Text="Нашли баг? Сообщите о нём!" Foreground="#AAFFFFFF" FontSize="11" TextWrapping="Wrap" MaxWidth="170"/>
                                         </StackPanel>
                                         <Button x:Name="BugReportButton" Click="BugReportButton_Click" Cursor="Hand" BorderThickness="0" Foreground="White">
@@ -637,17 +637,17 @@
 
                                 <Border x:Name="SuggestSection" Padding="10,10" CornerRadius="10" Background="#0AFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1">
                                     <StackPanel>
-                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                            <materialDesign:PackIcon Kind="LightbulbOutline" Width="14" Height="14" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Top" Margin="0,1,6,0"/>
-                                            <TextBlock Text="Есть идея? Предложи её!" Foreground="#AAFFFFFF" FontSize="11" TextWrapping="Wrap" MaxWidth="170"/>
+                                        <StackPanel x:Name="SuggestTextWrap" Orientation="Horizontal" Margin="0,0,0,8">
+                                            <materialDesign:PackIcon x:Name="IdeaIcon" Kind="LightbulbOutline" Width="14" Height="14" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Top" Margin="0,1,6,0"/>
+                                            <TextBlock x:Name="SuggestText" Text="Есть идея? Предложи её!" Foreground="#AAFFFFFF" FontSize="11" TextWrapping="Wrap" MaxWidth="170"/>
                                         </StackPanel>
                                         <Button x:Name="SuggestButton" Click="SuggestButton_Click" Cursor="Hand" BorderThickness="0" Foreground="White">
                                             <Button.Template>
                                                 <ControlTemplate TargetType="Button">
                                                     <Border x:Name="Bd" Background="{DynamicResource AccentBrush}" CornerRadius="7" Padding="8,7">
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                            <materialDesign:PackIcon Kind="RocketLaunchOutline" Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                                            <TextBlock Text="Предложить" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                            <materialDesign:PackIcon x:Name="SuggestIcon" Kind="RocketLaunchOutline" Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                            <TextBlock x:Name="SuggestLabel" Text="Предложить" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                                         </StackPanel>
                                                     </Border>
                                                     <ControlTemplate.Triggers>
@@ -1823,6 +1823,21 @@
                     </StackPanel>
                 </Border>
             </Popup>
+
+            <!-- ═══ Custom unsaved settings dialog ═══ -->
+            <Grid x:Name="UnsavedDialog" Visibility="Collapsed" Background="#AA000000" ZIndex="9999">
+                <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="#FF1A1A2E" CornerRadius="14" Padding="28,24" MinWidth="340" BorderBrush="#25FFFFFF" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Несохранённые настройки" Foreground="White" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <TextBlock Text="У вас есть несохранённые изменения. Сохранить их?" Foreground="#BBFFFFFF" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,20"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button x:Name="UnsavedDiscardBtn" Click="UnsavedDiscard_Click" Cursor="Hand" Margin="0,0,8,0"><Button.Template><ControlTemplate TargetType="Button"><Border x:Name="Bd" Background="#15FFFFFF" CornerRadius="8" Padding="16,8"><TextBlock Text="Не сохранять" Foreground="#99FFFFFF" FontSize="11" FontWeight="Medium"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#25FFFFFF"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template></Button>
+                            <Button x:Name="UnsavedCancelBtn" Click="UnsavedCancel_Click" Cursor="Hand" Margin="0,0,8,0"><Button.Template><ControlTemplate TargetType="Button"><Border x:Name="Bd" Background="#15FFFFFF" CornerRadius="8" Padding="16,8"><TextBlock Text="Отмена" Foreground="#99FFFFFF" FontSize="11" FontWeight="Medium"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#25FFFFFF"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template></Button>
+                            <Button x:Name="UnsavedSaveBtn" Click="UnsavedSave_Click" Cursor="Hand"><Button.Template><ControlTemplate TargetType="Button"><Border x:Name="Bd" Background="{DynamicResource AccentBrush}" CornerRadius="8" Padding="16,8"><TextBlock Text="Сохранить" Foreground="White" FontSize="11" FontWeight="SemiBold"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Effect"><Setter.Value><DropShadowEffect BlurRadius="12" ShadowDepth="0" Color="{DynamicResource AccentColor}" Opacity="0.5"/></Setter.Value></Setter></Trigger></ControlTemplate.Triggers></ControlTemplate></Button.Template></Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Grid>
     </Border>
 </Window>
