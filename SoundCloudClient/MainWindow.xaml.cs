@@ -181,6 +181,10 @@ public partial class MainWindow : Window
 
 	private DispatcherTimer? _lyricsSyncTimer;
 
+	private bool _karaokeEnabled;
+
+	private DispatcherTimer? _karaokeGradientTimer;
+
 	private bool _isMaximized;
 
 	private bool _suppressStateChange;
@@ -190,6 +194,10 @@ public partial class MainWindow : Window
 	private bool _isMuted;
 
 	private double _volumeBeforeMute = 50.0;
+
+	private DispatcherTimer? _toggleDebounceTimer;
+
+	private bool _settingsDirty;
 
 	private Dictionary<string, HotkeyBinding> _hotkeyBindings = new Dictionary<string, HotkeyBinding>();
 
@@ -1061,10 +1069,7 @@ public partial class MainWindow : Window
 	{
 		bool collapsed = visibility == Visibility.Collapsed;
 		MenuHeader.Visibility = visibility;
-		if (BugReportTextWrap != null)
-		{
-			BugReportTextWrap.Visibility = visibility;
-		}
+
 		if (BugReportButton != null)
 		{
 			BugReportButton.ApplyTemplate();
@@ -1599,6 +1604,14 @@ public partial class MainWindow : Window
 			Hide();
 			return;
 		}
+		if (_settingsDirty)
+		{
+			var result = MessageBox.Show("У вас есть несохранённые настройки. Сохранить?", "Несохранённые настройки", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+			if (result == MessageBoxResult.Yes)
+				SettingsApply_Click(sender, e);
+			else if (result == MessageBoxResult.Cancel)
+				return;
+		}
 		SaveSettings();
 		_discord.Dispose();
 		_hotkeys.Dispose();
@@ -1613,6 +1626,17 @@ public partial class MainWindow : Window
 			e.Cancel = true;
 			Hide();
 			return;
+		}
+		if (_settingsDirty)
+		{
+			var result = MessageBox.Show("У вас есть несохранённые настройки. Сохранить?", "Несохранённые настройки", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+			if (result == MessageBoxResult.Yes)
+				SettingsApply_Click(sender, null);
+			else if (result == MessageBoxResult.Cancel)
+			{
+				e.Cancel = true;
+				return;
+			}
 		}
 		SaveSettings();
 		_discord.Dispose();
@@ -1804,11 +1828,15 @@ public partial class MainWindow : Window
 				base.Width = workArea.Width;
 				base.Height = workArea.Height;
 				_isMaximized = true;
+				RootBorder.CornerRadius = new CornerRadius(0);
+				RootBorder.BorderThickness = new Thickness(0);
 				MaximizeIcon.Visibility = Visibility.Collapsed;
 				RestoreIcon.Visibility = Visibility.Visible;
 			}
 			else if (base.WindowState == WindowState.Normal && !_isMaximized)
 			{
+				RootBorder.CornerRadius = new CornerRadius(10);
+				RootBorder.BorderThickness = new Thickness(1);
 				base.Opacity = 1.0;
 				BeginAnimation(UIElement.OpacityProperty, null);
 			}
@@ -1820,6 +1848,8 @@ public partial class MainWindow : Window
 		if (_isMaximized)
 		{
 			_isMaximized = false;
+			RootBorder.CornerRadius = new CornerRadius(10);
+			RootBorder.BorderThickness = new Thickness(1);
 			MaximizeIcon.Visibility = Visibility.Visible;
 			RestoreIcon.Visibility = Visibility.Collapsed;
 			Rect workArea = GetCurrentMonitorWorkArea();
@@ -1836,6 +1866,8 @@ public partial class MainWindow : Window
 			base.Width = workArea2.Width;
 			base.Height = workArea2.Height;
 			_isMaximized = true;
+			RootBorder.CornerRadius = new CornerRadius(0);
+			RootBorder.BorderThickness = new Thickness(0);
 			MaximizeIcon.Visibility = Visibility.Collapsed;
 			RestoreIcon.Visibility = Visibility.Visible;
 		}
@@ -1976,6 +2008,18 @@ public partial class MainWindow : Window
 				queued.IsPaused = isPaused;
 			}
 		}
+	}
+
+	private void SearchBox_GotFocus(object sender, RoutedEventArgs e)
+	{
+		if (SearchBorder != null)
+			SearchBorder.BorderBrush = (Brush)FindResource("AccentBrush");
+	}
+
+	private void SearchBox_LostFocus(object sender, RoutedEventArgs e)
+	{
+		if (SearchBorder != null)
+			SearchBorder.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#15FFFFFF"));
 	}
 
 	private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -2468,6 +2512,11 @@ public partial class MainWindow : Window
 		}
 	}
 
+	private void VolumeIconButton_Click(object sender, RoutedEventArgs e)
+	{
+		ToggleMute();
+	}
+
 	private void AnimateVolumeIcon()
 	{
 		Storyboard storyboard = new Storyboard();
@@ -2503,7 +2552,6 @@ public partial class MainWindow : Window
 
 	private void ProgressSlider_PreviewMouseUp(object sender, MouseButtonEventArgs e)
 	{
-		_isDragging = false;
 		if (_audioReader != null)
 		{
 			_audioReader.CurrentTime = TimeSpan.FromSeconds(ProgressSlider.Value);
@@ -2512,6 +2560,15 @@ public partial class MainWindow : Window
 				_discord.SeekTo((int)_audioReader.CurrentTime.TotalSeconds, (int)_audioReader.TotalTime.TotalSeconds);
 			}
 		}
+		// Delay re-enabling the timer update so the seek has time to take effect
+		// Without this, the progress timer overwrites the slider value with the old position
+		DispatcherTimer delayTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
+		delayTimer.Tick += (s, args) =>
+		{
+			_isDragging = false;
+			delayTimer.Stop();
+		};
+		delayTimer.Start();
 	}
 
 	private void ProgressTimer_Tick(object sender, EventArgs e)
@@ -3283,6 +3340,11 @@ public partial class MainWindow : Window
 			{
 			}
 		}
+		// Sync preview blur/darken with current values
+		if (BgBlurSlider != null && SettingsBgPreviewBlur != null)
+			SettingsBgPreviewBlur.Radius = BgBlurSlider.Value;
+		if (BgDarkenSlider != null && SettingsBgPreviewDarken != null)
+			SettingsBgPreviewDarken.Opacity = BgDarkenSlider.Value / 100.0;
 	}
 
 	private void HideSettingsPanel()
@@ -3296,20 +3358,23 @@ public partial class MainWindow : Window
 
 	private void DiscordToggle_Changed(object sender, RoutedEventArgs e)
 	{
-		_discordEnabled = DiscordToggle.IsChecked ?? true;
-		if (_discordEnabled)
+		DebounceToggle(() =>
 		{
-			_discord.Connect();
-			if (_isPlaying && _currentTrack != null && _audioReader != null)
+			_discordEnabled = DiscordToggle.IsChecked ?? true;
+			if (_discordEnabled)
 			{
-				_discord.SetListening(_currentTrack.Title, _currentTrack.ArtistName, (int)_audioReader.TotalTime.TotalSeconds, (int)_audioReader.CurrentTime.TotalSeconds, _currentTrack.ArtworkUrl, "https://soundcloud.com/" + _currentTrack.VideoId);
+				_discord.Connect();
+				if (_isPlaying && _currentTrack != null && _audioReader != null)
+				{
+					_discord.SetListening(_currentTrack.Title, _currentTrack.ArtistName, (int)_audioReader.TotalTime.TotalSeconds, (int)_audioReader.CurrentTime.TotalSeconds, _currentTrack.ArtworkUrl, "https://soundcloud.com/" + _currentTrack.VideoId);
+				}
 			}
-		}
-		else
-		{
-			_discord.Clear();
-			_discord.Dispose();
-		}
+			else
+			{
+				_discord.Clear();
+				_discord.Dispose();
+			}
+		});
 	}
 
 	private void RepeatButton_Click(object sender, RoutedEventArgs e)
@@ -3381,9 +3446,12 @@ public partial class MainWindow : Window
 	{
 		if (base.IsLoaded)
 		{
-			_minimizeToTray = MinimizeToTrayToggle.IsChecked == true;
-			TrayIcon.Visibility = ((!_minimizeToTray) ? Visibility.Collapsed : Visibility.Visible);
-			SaveSettings();
+			DebounceToggle(() =>
+			{
+				_minimizeToTray = MinimizeToTrayToggle.IsChecked == true;
+				TrayIcon.Visibility = ((!_minimizeToTray) ? Visibility.Collapsed : Visibility.Visible);
+				SaveSettings();
+			});
 		}
 	}
 
@@ -3404,7 +3472,7 @@ public partial class MainWindow : Window
 		Application.Current.Shutdown();
 	}
 
-	private void ShowFromTray()
+	internal void ShowFromTray()
 	{
 		Show();
 		base.WindowState = WindowState.Normal;
@@ -3467,7 +3535,8 @@ public partial class MainWindow : Window
 			["prev"] = new HotkeyBinding(Key.MediaPreviousTrack, ModifierKeys.None),
 			["volume_up"] = new HotkeyBinding(Key.VolumeUp, ModifierKeys.None),
 			["volume_down"] = new HotkeyBinding(Key.VolumeDown, ModifierKeys.None),
-			["mute"] = new HotkeyBinding(Key.VolumeMute, ModifierKeys.None)
+			["mute"] = new HotkeyBinding(Key.VolumeMute, ModifierKeys.None),
+			["repeat"] = new HotkeyBinding(Key.R, ModifierKeys.Control)
 		})
 		{
 			HotkeyBinding binding = _hotkeyBindings.GetValueOrDefault(kvp.Key) ?? kvp.Value;
@@ -3502,7 +3571,11 @@ public partial class MainWindow : Window
 			{
 				AdjustVolume(-5.0);
 			},
-			["mute"] = ToggleMute
+			["mute"] = ToggleMute,
+			["repeat"] = delegate
+			{
+				RepeatButton_Click(this, null);
+			}
 		};
 	}
 
@@ -3597,7 +3670,8 @@ public partial class MainWindow : Window
 			["prev"] = HotkeyPrev,
 			["volume_up"] = HotkeyVolUp,
 			["volume_down"] = HotkeyVolDown,
-			["mute"] = HotkeyMute
+			["mute"] = HotkeyMute,
+			["repeat"] = HotkeyRepeat
 		})
 		{
 			if (kvp.Value != null)
@@ -3618,6 +3692,7 @@ public partial class MainWindow : Window
 
 	private void SetSettingsPreview(Color c1, Color c2, Color c3)
 	{
+		_settingsDirty = true;
 		SettingsPreviewStop1.Color = c1;
 		SettingsPreviewStop2.Color = c2;
 		SettingsPreviewStop3.Color = c3;
@@ -3627,6 +3702,19 @@ public partial class MainWindow : Window
 	{
 		_pendingAccent = accent;
 		_pendingAccentLight = accentLight;
+		_settingsDirty = true;
+		// Update the theme preview bar to reflect the new accent color
+		try
+		{
+			Color ac = ParseColor(accent);
+			// Blend accent into the middle stop so the preview shows the new color
+			Color midBase = SettingsPreviewStop2.Color;
+			byte r = (byte)((midBase.R + ac.R) / 2);
+			byte g = (byte)((midBase.G + ac.G) / 2);
+			byte b = (byte)((midBase.B + ac.B) / 2);
+			SettingsPreviewStop2.Color = Color.FromArgb(0xFF, r, g, b);
+		}
+		catch { }
 	}
 
 	private static Color ParseColor(string hex)
@@ -3808,7 +3896,28 @@ public partial class MainWindow : Window
 
 	private void AnimationsToggle_Changed(object sender, RoutedEventArgs e)
 	{
-		// Animation toggle is saved in settings
+		// Animation toggle is saved in settings via debounce
+		DebounceToggle(() =>
+		{
+			_animationsEnabled = AnimationsToggle.IsChecked == true;
+			SaveSettings();
+		});
+	}
+
+	/// <summary>
+	/// Debounces toggle switch changes to prevent state desync when spammed.
+	/// Only the final state after rapid clicks is processed.
+	/// </summary>
+	private void DebounceToggle(Action action)
+	{
+		_toggleDebounceTimer?.Stop();
+		_toggleDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
+		_toggleDebounceTimer.Tick += (s, e) =>
+		{
+			_toggleDebounceTimer.Stop();
+			action();
+		};
+		_toggleDebounceTimer.Start();
 	}
 
 	private void CustomAccentHex_TextChanged(object sender, TextChangedEventArgs e)
@@ -3876,6 +3985,7 @@ public partial class MainWindow : Window
 		{
 			_settingsBgImagePath = dialog.FileName;
 			_settingsRemoveBg = false;
+			_settingsDirty = true;
 			try
 			{
 				BitmapImage bmp = new BitmapImage();
@@ -3898,6 +4008,7 @@ public partial class MainWindow : Window
 	{
 		_settingsRemoveBg = true;
 		_settingsBgImagePath = null;
+		_settingsDirty = true;
 		SettingsBgPreviewImage.Source = null;
 		SettingsBgPreviewText.Text = "Фон убран";
 	}
@@ -3955,6 +4066,7 @@ public partial class MainWindow : Window
 		}
 		LoadBackgroundImage();
 		SaveSettings();
+		_settingsDirty = false;
 	}
 
 	private void BgBlurSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -3962,7 +4074,10 @@ public partial class MainWindow : Window
 		if (BgBlurValue != null)
 		{
 			BgBlurValue.Text = $"{(int)e.NewValue}px";
+			_settingsDirty = true;
 		}
+		if (SettingsBgPreviewBlur != null)
+			SettingsBgPreviewBlur.Radius = e.NewValue;
 	}
 
 	private void BgDarkenSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -3970,7 +4085,10 @@ public partial class MainWindow : Window
 		if (BgDarkenValue != null)
 		{
 			BgDarkenValue.Text = $"{(int)e.NewValue}%";
+			_settingsDirty = true;
 		}
+		if (SettingsBgPreviewDarken != null)
+			SettingsBgPreviewDarken.Opacity = e.NewValue / 100.0;
 	}
 
 	private void BugReportButton_Click(object sender, RoutedEventArgs e)
@@ -4121,6 +4239,8 @@ public partial class MainWindow : Window
 
 	private void HideLyricsPanel()
 	{
+		_karaokeGradientTimer?.Stop();
+		_karaokeGradientTimer = null;
 		_lyricsSyncTimer?.Stop();
 		LyricsPanel.Visibility = Visibility.Collapsed;
 		ContentHeader.Visibility = Visibility.Visible;
@@ -4321,6 +4441,51 @@ public partial class MainWindow : Window
 		}
 	}
 
+	private void KaraokeToggle_Click(object sender, RoutedEventArgs e)
+	{
+		_karaokeEnabled = !_karaokeEnabled;
+
+		if (_karaokeEnabled)
+		{
+			KaraokeBg.Visibility = Visibility.Visible;
+			// Start gradient animation
+			_karaokeGradientTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
+			_karaokeGradientTimer.Tick += KaraokeGradientTick;
+			_karaokeGradientTimer.Start();
+
+			// Update icon/label appearance via template
+			KaraokeToggle.ApplyTemplate();
+			var icon = KaraokeToggle.Template?.FindName("KaraokeIcon", KaraokeToggle) as PackIcon;
+			var label = KaraokeToggle.Template?.FindName("KaraokeLabel", KaraokeToggle) as TextBlock;
+			if (icon != null) icon.Foreground = (Brush)FindResource("AccentBrush");
+			if (label != null) label.Foreground = new SolidColorBrush(Colors.White);
+		}
+		else
+		{
+			KaraokeBg.Visibility = Visibility.Collapsed;
+			_karaokeGradientTimer?.Stop();
+			_karaokeGradientTimer = null;
+
+			KaraokeToggle.ApplyTemplate();
+			var icon = KaraokeToggle.Template?.FindName("KaraokeIcon", KaraokeToggle) as PackIcon;
+			var label = KaraokeToggle.Template?.FindName("KaraokeLabel", KaraokeToggle) as TextBlock;
+			if (icon != null) icon.Foreground = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF));
+			if (label != null) label.Foreground = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF));
+		}
+
+		UpdateLyricsHighlightAnimated();
+	}
+
+	private void KaraokeGradientTick(object? sender, EventArgs e)
+	{
+		// Rotate gradient stops to create flowing color effect
+		var c1 = KGradStop1.Color;
+		KGradStop1.Color = KGradStop4.Color;
+		KGradStop4.Color = KGradStop3.Color;
+		KGradStop3.Color = KGradStop2.Color;
+		KGradStop2.Color = c1;
+	}
+
 	private void UpdateLyricsHighlightAnimated()
 	{
 		for (int i = 0; i < _lyricsBlocks.Count; i++)
@@ -4329,23 +4494,59 @@ public partial class MainWindow : Window
 			Color targetClr;
 			double targetSize;
 			FontWeight targetWeight;
-			if (i == _lyricsCurrentLine)
+
+			if (_karaokeEnabled)
 			{
-				targetClr = _lyricsActiveClr;
-				targetSize = 16.0;
-				targetWeight = FontWeights.SemiBold;
-			}
-			else if (_lyricsCurrentLine >= 0 && Math.Abs(i - _lyricsCurrentLine) <= 2)
-			{
-				targetClr = _lyricsNearClr;
-				targetSize = 14.0;
-				targetWeight = FontWeights.Normal;
+				if (i == _lyricsCurrentLine)
+				{
+					targetClr = Colors.White;
+					targetSize = 20.0;
+					targetWeight = FontWeights.Bold;
+					// Add glow effect to active line
+					textBlock.Effect = new DropShadowEffect
+					{
+						BlurRadius = 20,
+						ShadowDepth = 0,
+						Color = _lyricsActiveClr,
+						Opacity = 0.8
+					};
+				}
+				else if (_lyricsCurrentLine >= 0 && Math.Abs(i - _lyricsCurrentLine) <= 3)
+				{
+					targetClr = _lyricsActiveClr;
+					targetSize = 15.0;
+					targetWeight = FontWeights.Medium;
+					textBlock.Effect = null;
+				}
+				else
+				{
+					targetClr = Color.FromArgb(50, 255, 255, 255);
+					targetSize = 14.0;
+					targetWeight = FontWeights.Normal;
+					textBlock.Effect = null;
+				}
 			}
 			else
 			{
-				targetClr = _lyricsInactiveClr;
-				targetSize = 14.0;
-				targetWeight = FontWeights.Normal;
+				textBlock.Effect = null;
+				if (i == _lyricsCurrentLine)
+				{
+					targetClr = _lyricsActiveClr;
+					targetSize = 16.0;
+					targetWeight = FontWeights.SemiBold;
+				}
+				else if (_lyricsCurrentLine >= 0 && Math.Abs(i - _lyricsCurrentLine) <= 2)
+				{
+					targetClr = _lyricsNearClr;
+					targetSize = 14.0;
+					targetWeight = FontWeights.Normal;
+				}
+				else
+				{
+					targetClr = _lyricsInactiveClr;
+					targetSize = 14.0;
+					targetWeight = FontWeights.Normal;
+				}
 			}
 			AnimateLyricsColor(textBlock, targetClr);
 			AnimateLyricsFontSize(textBlock, targetSize);

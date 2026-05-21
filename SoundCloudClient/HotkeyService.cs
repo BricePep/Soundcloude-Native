@@ -23,6 +23,7 @@ namespace SoundCloudClient
         public const string VolumeUp = "volume_up";
         public const string VolumeDown = "volume_down";
         public const string Mute = "mute";
+        public const string Repeat = "repeat";
 
         // Current key bindings: action -> (Key, ModifierKeys)
         public Dictionary<string, HotkeyBinding> Bindings { get; } = new();
