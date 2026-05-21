@@ -181,9 +181,9 @@ public partial class MainWindow : Window
 
 	private DispatcherTimer? _lyricsSyncTimer;
 
-	private bool _karaokeEnabled;
-
-	private DispatcherTimer? _karaokeGradientTimer;
+	private DispatcherTimer? _orbsTimer;
+	private readonly List<Ellipse> _orbs = new();
+	private readonly Random _orbsRand = new();
 
 	private bool _isMaximized;
 
@@ -4233,14 +4233,14 @@ public partial class MainWindow : Window
 			LyricsPlainScroll.Visibility = Visibility.Collapsed;
 			LyricsNotFoundPanel.Visibility = Visibility.Collapsed;
 			LyricsLoadingPanel.Visibility = Visibility.Visible;
+			StartLyricsOrbs();
 			LoadLyricsAsync(_currentTrack.ArtistName, _currentTrack.Title);
 		}
 	}
 
 	private void HideLyricsPanel()
 	{
-		_karaokeGradientTimer?.Stop();
-		_karaokeGradientTimer = null;
+		StopLyricsOrbs();
 		_lyricsSyncTimer?.Stop();
 		LyricsPanel.Visibility = Visibility.Collapsed;
 		if (_settingsWasOpenBeforeLyrics)
@@ -4447,49 +4447,61 @@ public partial class MainWindow : Window
 		}
 	}
 
-	private void KaraokeToggle_Click(object sender, RoutedEventArgs e)
+	private void StartLyricsOrbs()
 	{
-		_karaokeEnabled = !_karaokeEnabled;
-
-		if (_karaokeEnabled)
+		if (OrbsCanvas == null) return;
+		StopLyricsOrbs();
+		var colors = new[]
 		{
-			KaraokeBg.Visibility = Visibility.Visible;
-			// Start gradient animation
-			_karaokeGradientTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
-			_karaokeGradientTimer.Tick += KaraokeGradientTick;
-			_karaokeGradientTimer.Start();
-
-			// Update icon/label appearance via template
-			KaraokeToggle.ApplyTemplate();
-			var icon = KaraokeToggle.Template?.FindName("KaraokeIcon", KaraokeToggle) as PackIcon;
-			var label = KaraokeToggle.Template?.FindName("KaraokeLabel", KaraokeToggle) as TextBlock;
-			if (icon != null) icon.Foreground = (Brush)FindResource("AccentBrush");
-			if (label != null) label.Foreground = new SolidColorBrush(Colors.White);
-		}
-		else
+			"#FFCC7B3A", "#FF4ECCA3", "#FF9B5BFF", "#FF26C6DA",
+			"#FFE0466F", "#FFFFB300", "#FF69F0AE", "#FFB388FF"
+		};
+		for (int i = 0; i < 6; i++)
 		{
-			KaraokeBg.Visibility = Visibility.Collapsed;
-			_karaokeGradientTimer?.Stop();
-			_karaokeGradientTimer = null;
-
-			KaraokeToggle.ApplyTemplate();
-			var icon = KaraokeToggle.Template?.FindName("KaraokeIcon", KaraokeToggle) as PackIcon;
-			var label = KaraokeToggle.Template?.FindName("KaraokeLabel", KaraokeToggle) as TextBlock;
-			if (icon != null) icon.Foreground = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF));
-			if (label != null) label.Foreground = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF));
+			var color = (Color)ColorConverter.ConvertFromString(colors[i % colors.Length]);
+			var orb = new Ellipse
+			{
+				Width = 120 + _orbsRand.Next(80),
+				Height = 120 + _orbsRand.Next(80),
+				Fill = new SolidColorBrush(color),
+				Opacity = 0.35 + _orbsRand.NextDouble() * 0.3,
+				Effect = new BlurEffect { Radius = 60 + _orbsRand.Next(40) },
+				RenderTransform = new TranslateTransform(
+					_orbsRand.Next(800),
+					_orbsRand.Next(500))
+			};
+			Canvas.SetLeft(orb, 0);
+			Canvas.SetTop(orb, 0);
+			OrbsCanvas.Children.Add(orb);
+			_orbs.Add(orb);
 		}
-
-		UpdateLyricsHighlightAnimated();
+		_orbsTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) };
+		_orbsTimer.Tick += OrbsTick;
+		_orbsTimer.Start();
 	}
 
-	private void KaraokeGradientTick(object? sender, EventArgs e)
+	private void OrbsTick(object? sender, EventArgs e)
 	{
-		// Rotate gradient stops to create flowing color effect
-		var c1 = KGradStop1.Color;
-		KGradStop1.Color = KGradStop4.Color;
-		KGradStop4.Color = KGradStop3.Color;
-		KGradStop3.Color = KGradStop2.Color;
-		KGradStop2.Color = c1;
+		double t = Environment.TickCount / 1000.0;
+		for (int i = 0; i < _orbs.Count; i++)
+		{
+			var orb = _orbs[i];
+			var tf = (TranslateTransform)orb.RenderTransform;
+			double speed = 0.15 + i * 0.07;
+			double phase = i * 1.3;
+			double x = 300 + Math.Sin(t * speed + phase) * 350 + Math.Cos(t * speed * 0.7 + phase * 0.5) * 150;
+			double y = 200 + Math.Cos(t * speed * 0.9 + phase) * 200 + Math.Sin(t * speed * 0.6 + phase * 1.2) * 100;
+			tf.X = x;
+			tf.Y = y;
+		}
+	}
+
+	private void StopLyricsOrbs()
+	{
+		_orbsTimer?.Stop();
+		_orbsTimer = null;
+		_orbs.Clear();
+		if (OrbsCanvas != null) OrbsCanvas.Children.Clear();
 	}
 
 	private void UpdateLyricsHighlightAnimated()
@@ -4501,58 +4513,24 @@ public partial class MainWindow : Window
 			double targetSize;
 			FontWeight targetWeight;
 
-			if (_karaokeEnabled)
+			textBlock.Effect = null;
+			if (i == _lyricsCurrentLine)
 			{
-				if (i == _lyricsCurrentLine)
-				{
-					targetClr = Colors.White;
-					targetSize = 20.0;
-					targetWeight = FontWeights.Bold;
-					// Add glow effect to active line
-					textBlock.Effect = new DropShadowEffect
-					{
-						BlurRadius = 20,
-						ShadowDepth = 0,
-						Color = _lyricsActiveClr,
-						Opacity = 0.8
-					};
-				}
-				else if (_lyricsCurrentLine >= 0 && Math.Abs(i - _lyricsCurrentLine) <= 3)
-				{
-					targetClr = _lyricsActiveClr;
-					targetSize = 15.0;
-					targetWeight = FontWeights.Medium;
-					textBlock.Effect = null;
-				}
-				else
-				{
-					targetClr = Color.FromArgb(50, 255, 255, 255);
-					targetSize = 14.0;
-					targetWeight = FontWeights.Normal;
-					textBlock.Effect = null;
-				}
+				targetClr = _lyricsActiveClr;
+				targetSize = 16.0;
+				targetWeight = FontWeights.SemiBold;
+			}
+			else if (_lyricsCurrentLine >= 0 && Math.Abs(i - _lyricsCurrentLine) <= 2)
+			{
+				targetClr = _lyricsNearClr;
+				targetSize = 14.0;
+				targetWeight = FontWeights.Normal;
 			}
 			else
 			{
-				textBlock.Effect = null;
-				if (i == _lyricsCurrentLine)
-				{
-					targetClr = _lyricsActiveClr;
-					targetSize = 16.0;
-					targetWeight = FontWeights.SemiBold;
-				}
-				else if (_lyricsCurrentLine >= 0 && Math.Abs(i - _lyricsCurrentLine) <= 2)
-				{
-					targetClr = _lyricsNearClr;
-					targetSize = 14.0;
-					targetWeight = FontWeights.Normal;
-				}
-				else
-				{
-					targetClr = _lyricsInactiveClr;
-					targetSize = 14.0;
-					targetWeight = FontWeights.Normal;
-				}
+				targetClr = _lyricsInactiveClr;
+				targetSize = 14.0;
+				targetWeight = FontWeights.Normal;
 			}
 			AnimateLyricsColor(textBlock, targetClr);
 			AnimateLyricsFontSize(textBlock, targetSize);
