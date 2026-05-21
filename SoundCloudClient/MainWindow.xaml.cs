@@ -3862,12 +3862,12 @@ public partial class MainWindow : Window
 		CustomPalettePanel.Visibility = CustomPalettePanel.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
 	}
 
-	private void AccentSwatch_Click(object sender, MouseButtonEventArgs e)
+	private void AccentSwatch_Click(object sender, RoutedEventArgs e)
 	{
 		AccentPickerPopup.IsOpen = true;
 	}
 
-	private void AccentLightSwatch_Click(object sender, MouseButtonEventArgs e)
+	private void AccentLightSwatch_Click(object sender, RoutedEventArgs e)
 	{
 		AccentLightPickerPopup.IsOpen = true;
 	}
@@ -4243,12 +4243,18 @@ public partial class MainWindow : Window
 		_karaokeGradientTimer = null;
 		_lyricsSyncTimer?.Stop();
 		LyricsPanel.Visibility = Visibility.Collapsed;
-		ContentHeader.Visibility = Visibility.Visible;
-		TracksScroll.Visibility = Visibility.Visible;
 		if (_settingsWasOpenBeforeLyrics)
 		{
+			// Return to settings panel — hide content, show settings
+			ContentHeader.Visibility = Visibility.Collapsed;
+			TracksScroll.Visibility = Visibility.Collapsed;
 			SettingsPanel.Visibility = Visibility.Visible;
 			_settingsWasOpenBeforeLyrics = false;
+		}
+		else
+		{
+			ContentHeader.Visibility = Visibility.Visible;
+			TracksScroll.Visibility = Visibility.Visible;
 		}
 	}
 

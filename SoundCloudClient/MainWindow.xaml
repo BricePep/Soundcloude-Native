@@ -1231,8 +1231,23 @@
                                                     <TextBlock Text="Основной акцент" Foreground="#EEFFFFFF" FontSize="12" FontWeight="Medium"/>
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <Border x:Name="CustomAccentSwatch" Width="28" Height="28" CornerRadius="6" Background="#FF7A00" Margin="0,0,8,0" Cursor="Hand" MouseLeftButtonUp="AccentSwatch_Click"/>
-                                                    <Popup x:Name="AccentPickerPopup" PlacementTarget="{Binding ElementName=CustomAccentSwatch}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                                                    <Border x:Name="CustomAccentSwatch" Width="28" Height="28" CornerRadius="6" Background="#FF7A00" Margin="0,0,6,0"/>
+                                                    <Button x:Name="AccentPickerBtn" Click="AccentSwatch_Click" Cursor="Hand" Width="28" Height="28" Margin="0,0,8,0" BorderThickness="0">
+                                                        <Button.Template>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border x:Name="Bd" Background="#0AFFFFFF" CornerRadius="6" Width="28" Height="28" BorderBrush="#22FFFFFF" BorderThickness="1">
+                                                                    <materialDesign:PackIcon Kind="PaletteOutline" Width="16" Height="16" Foreground="#AAFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                                        <Setter TargetName="Bd" Property="Background" Value="#15FFFFFF"/>
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Button.Template>
+                                                    </Button>
+                                                    <Popup x:Name="AccentPickerPopup" PlacementTarget="{Binding ElementName=AccentPickerBtn}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
                                                         <Border Background="#FF1A1A1A" CornerRadius="12" Padding="12" BorderBrush="#33FFFFFF" BorderThickness="1">
                                                             <local:HsvColorPicker x:Name="AccentPicker" SelectedColorChanged="AccentPicker_SelectedColorChanged"/>
                                                         </Border>
@@ -1246,8 +1261,23 @@
                                                     <TextBlock Text="Светлый акцент" Foreground="#EEFFFFFF" FontSize="12" FontWeight="Medium"/>
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <Border x:Name="CustomAccentLightSwatch" Width="28" Height="28" CornerRadius="6" Background="#FF9E2E" Margin="0,0,8,0" Cursor="Hand" MouseLeftButtonUp="AccentLightSwatch_Click"/>
-                                                    <Popup x:Name="AccentLightPickerPopup" PlacementTarget="{Binding ElementName=CustomAccentLightSwatch}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                                                    <Border x:Name="CustomAccentLightSwatch" Width="28" Height="28" CornerRadius="6" Background="#FF9E2E" Margin="0,0,6,0"/>
+                                                    <Button x:Name="AccentLightPickerBtn" Click="AccentLightSwatch_Click" Cursor="Hand" Width="28" Height="28" Margin="0,0,8,0" BorderThickness="0">
+                                                        <Button.Template>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border x:Name="Bd" Background="#0AFFFFFF" CornerRadius="6" Width="28" Height="28" BorderBrush="#22FFFFFF" BorderThickness="1">
+                                                                    <materialDesign:PackIcon Kind="PaletteOutline" Width="16" Height="16" Foreground="#AAFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                                        <Setter TargetName="Bd" Property="Background" Value="#15FFFFFF"/>
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Button.Template>
+                                                    </Button>
+                                                    <Popup x:Name="AccentLightPickerPopup" PlacementTarget="{Binding ElementName=AccentLightPickerBtn}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
                                                         <Border Background="#FF1A1A1A" CornerRadius="12" Padding="12" BorderBrush="#33FFFFFF" BorderThickness="1">
                                                             <local:HsvColorPicker x:Name="AccentLightPicker" SelectedColorChanged="AccentLightPicker_SelectedColorChanged"/>
                                                         </Border>
