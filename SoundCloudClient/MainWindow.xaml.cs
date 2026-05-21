@@ -496,8 +496,8 @@ public partial class MainWindow : Window
 		_lyricsActiveClr = Color.FromRgb(204, 123, 58);
 		_lyricsInactiveClr = Color.FromArgb(85, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 		_lyricsNearClr = Color.FromArgb(153, byte.MaxValue, byte.MaxValue, byte.MaxValue);
-		_lyricsColorDur = TimeSpan.FromMilliseconds(350.0);
-		_lyricsSizeDur = TimeSpan.FromMilliseconds(300.0);
+		_lyricsColorDur = TimeSpan.FromMilliseconds(500.0);
+		_lyricsSizeDur = TimeSpan.FromMilliseconds(450.0);
 		_imageClient.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
 	}
 
@@ -1832,11 +1832,15 @@ public partial class MainWindow : Window
 				RootBorder.BorderThickness = new Thickness(0);
 				MaximizeIcon.Visibility = Visibility.Collapsed;
 				RestoreIcon.Visibility = Visibility.Visible;
+				Background = new SolidColorBrush(Color.FromRgb(0x0A, 0x0A, 0x0A));
+				if (LyricsHeaderScale != null) LyricsHeaderScale.ScaleX = LyricsHeaderScale.ScaleY = 1.25;
 			}
 			else if (base.WindowState == WindowState.Normal && !_isMaximized)
 			{
 				RootBorder.CornerRadius = new CornerRadius(10);
 				RootBorder.BorderThickness = new Thickness(1);
+				Background = Brushes.Transparent;
+				if (LyricsHeaderScale != null) LyricsHeaderScale.ScaleX = LyricsHeaderScale.ScaleY = 1.0;
 				base.Opacity = 1.0;
 				BeginAnimation(UIElement.OpacityProperty, null);
 			}
@@ -1850,6 +1854,8 @@ public partial class MainWindow : Window
 			_isMaximized = false;
 			RootBorder.CornerRadius = new CornerRadius(10);
 			RootBorder.BorderThickness = new Thickness(1);
+			Background = Brushes.Transparent;
+			if (LyricsHeaderScale != null) LyricsHeaderScale.ScaleX = LyricsHeaderScale.ScaleY = 1.0;
 			MaximizeIcon.Visibility = Visibility.Visible;
 			RestoreIcon.Visibility = Visibility.Collapsed;
 			Rect workArea = GetCurrentMonitorWorkArea();
@@ -1868,6 +1874,8 @@ public partial class MainWindow : Window
 			_isMaximized = true;
 			RootBorder.CornerRadius = new CornerRadius(0);
 			RootBorder.BorderThickness = new Thickness(0);
+			Background = new SolidColorBrush(Color.FromRgb(0x0A, 0x0A, 0x0A));
+			if (LyricsHeaderScale != null) LyricsHeaderScale.ScaleX = LyricsHeaderScale.ScaleY = 1.25;
 			MaximizeIcon.Visibility = Visibility.Collapsed;
 			RestoreIcon.Visibility = Visibility.Visible;
 		}
@@ -4451,31 +4459,24 @@ public partial class MainWindow : Window
 	{
 		if (OrbsCanvas == null) return;
 		StopLyricsOrbs();
-		var colors = new[]
+		var colors = new[] { "#FF9B5BFF", "#FFCC7B3A", "#FFB388FF", "#FFE0466F" };
+		var bases = new[] { (0.15, 0.25), (0.55, 0.20), (0.30, 0.65), (0.70, 0.60) };
+		for (int i = 0; i < 4; i++)
 		{
-			"#FFCC7B3A", "#FF4ECCA3", "#FF9B5BFF", "#FF26C6DA",
-			"#FFE0466F", "#FFFFB300", "#FF69F0AE", "#FFB388FF"
-		};
-		for (int i = 0; i < 6; i++)
-		{
-			var color = (Color)ColorConverter.ConvertFromString(colors[i % colors.Length]);
+			var color = (Color)ColorConverter.ConvertFromString(colors[i]);
 			var orb = new Ellipse
 			{
-				Width = 120 + _orbsRand.Next(80),
-				Height = 120 + _orbsRand.Next(80),
+				Width = 200 + _orbsRand.Next(60),
+				Height = 200 + _orbsRand.Next(60),
 				Fill = new SolidColorBrush(color),
-				Opacity = 0.35 + _orbsRand.NextDouble() * 0.3,
-				Effect = new BlurEffect { Radius = 60 + _orbsRand.Next(40) },
-				RenderTransform = new TranslateTransform(
-					_orbsRand.Next(800),
-					_orbsRand.Next(500))
+				Opacity = 0.4 + _orbsRand.NextDouble() * 0.2,
+				Effect = new BlurEffect { Radius = 80 + _orbsRand.Next(30) },
+				RenderTransform = new TranslateTransform()
 			};
-			Canvas.SetLeft(orb, 0);
-			Canvas.SetTop(orb, 0);
 			OrbsCanvas.Children.Add(orb);
 			_orbs.Add(orb);
 		}
-		_orbsTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) };
+		_orbsTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
 		_orbsTimer.Tick += OrbsTick;
 		_orbsTimer.Start();
 	}
@@ -4483,16 +4484,21 @@ public partial class MainWindow : Window
 	private void OrbsTick(object? sender, EventArgs e)
 	{
 		double t = Environment.TickCount / 1000.0;
+		double w = OrbsCanvas.ActualWidth;
+		double h = OrbsCanvas.ActualHeight;
+		if (w <= 0 || h <= 0) return;
+		var bases = new[] { (0.15, 0.25), (0.55, 0.20), (0.30, 0.65), (0.70, 0.60) };
 		for (int i = 0; i < _orbs.Count; i++)
 		{
 			var orb = _orbs[i];
 			var tf = (TranslateTransform)orb.RenderTransform;
-			double speed = 0.15 + i * 0.07;
-			double phase = i * 1.3;
-			double x = 300 + Math.Sin(t * speed + phase) * 350 + Math.Cos(t * speed * 0.7 + phase * 0.5) * 150;
-			double y = 200 + Math.Cos(t * speed * 0.9 + phase) * 200 + Math.Sin(t * speed * 0.6 + phase * 1.2) * 100;
-			tf.X = x;
-			tf.Y = y;
+			double speed = 0.04 + i * 0.015;
+			double phase = i * 2.1;
+			double cx = bases[i].Item1 * w;
+			double cy = bases[i].Item2 * h;
+			double drift = 30 + i * 10;
+			tf.X = cx + Math.Sin(t * speed + phase) * drift + Math.Cos(t * speed * 0.6 + phase * 0.8) * drift * 0.5;
+			tf.Y = cy + Math.Cos(t * speed * 0.8 + phase) * drift + Math.Sin(t * speed * 0.5 + phase * 1.3) * drift * 0.4;
 		}
 	}
 
@@ -4552,7 +4558,8 @@ public partial class MainWindow : Window
 			{
 				ColorAnimation anim = new ColorAnimation(current, target, _lyricsColorDur)
 				{
-					FillBehavior = FillBehavior.HoldEnd
+					FillBehavior = FillBehavior.HoldEnd,
+					EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
 				};
 				brush.BeginAnimation(SolidColorBrush.ColorProperty, anim);
 			}
@@ -4566,7 +4573,8 @@ public partial class MainWindow : Window
 		{
 			DoubleAnimation anim = new DoubleAnimation(current, target, _lyricsSizeDur)
 			{
-				FillBehavior = FillBehavior.HoldEnd
+				FillBehavior = FillBehavior.HoldEnd,
+				EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
 			};
 			tb.BeginAnimation(TextBlock.FontSizeProperty, anim);
 		}
