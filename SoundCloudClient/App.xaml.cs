@@ -95,14 +95,11 @@ namespace SoundCloudClient
             // Создаём главное окно (но не показываем)
             var mainWindow = new MainWindow();
 
-            // Даём splash-анимации отыграть минимум 3.5 секунды
-            await Task.Delay(3500);
+            await Task.Delay(4000);
 
-            // Плавно закрываем splash
             _splash.FadeOut();
 
-            // Ждём завершения fade-out
-            await Task.Delay(400);
+            await Task.Delay(500);
 
             // Показываем главное окно
             mainWindow.Show();
