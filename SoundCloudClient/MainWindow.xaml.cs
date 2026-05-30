@@ -1844,7 +1844,7 @@ public partial class MainWindow : Window
 			}
 			else if (base.WindowState == WindowState.Normal && !_isMaximized)
 			{
-				RootBorder.CornerRadius = new CornerRadius(10);
+				RootBorder.CornerRadius = new CornerRadius(12);
 				RootBorder.BorderThickness = new Thickness(1);
 				Background = Brushes.Transparent;
 				if (LyricsHeaderScale != null) LyricsHeaderScale.ScaleX = LyricsHeaderScale.ScaleY = 1.0;

@@ -33,7 +33,7 @@
         </TaskbarItemInfo>
     </Window.TaskbarItemInfo>
     <shell:WindowChrome.WindowChrome>
-        <shell:WindowChrome GlassFrameThickness="0" CornerRadius="10" ResizeBorderThickness="4"
+        <shell:WindowChrome GlassFrameThickness="0" CornerRadius="12" ResizeBorderThickness="4"
                             CaptionHeight="0" NonClientFrameEdges="None"/>
     </shell:WindowChrome.WindowChrome>
 
@@ -59,13 +59,13 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Thumb">
-                            <Border x:Name="Bd" CornerRadius="3" Background="#22FFFFFF" Margin="2,0"/>
+                            <Border x:Name="Bd" CornerRadius="3" Background="#18FFFFFF" Margin="2,0"/>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Bd" Property="Background" Value="#44FFFFFF"/>
+                                    <Setter TargetName="Bd" Property="Background" Value="#33FFFFFF"/>
                                 </Trigger>
                                 <Trigger Property="IsDragging" Value="True">
-                                    <Setter TargetName="Bd" Property="Background" Value="#66FFFFFF"/>
+                                    <Setter TargetName="Bd" Property="Background" Value="#55FFFFFF"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -73,8 +73,8 @@
                 </Setter>
             </Style>
             <Style TargetType="ScrollBar">
-                <Setter Property="Width" Value="8"/>
-                <Setter Property="MinWidth" Value="8"/>
+                <Setter Property="Width" Value="6"/>
+                <Setter Property="MinWidth" Value="6"/>
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="Template">
                     <Setter.Value>
@@ -94,8 +94,8 @@
                             </Grid>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="Orientation" Value="Horizontal">
-                                    <Setter Property="Height" Value="8"/>
-                                    <Setter Property="MinHeight" Value="8"/>
+                                    <Setter Property="Height" Value="6"/>
+                                    <Setter Property="MinHeight" Value="6"/>
                                     <Setter Property="Width" Value="Auto"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
@@ -109,40 +109,48 @@
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="Cursor" Value="Hand"/>
-                <Setter Property="Height" Value="40"/>
-                <Setter Property="Margin" Value="8,1"/>
+                <Setter Property="Height" Value="44"/>
+                <Setter Property="Margin" Value="10,2"/>
                 <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                 <Setter Property="VerticalContentAlignment" Value="Center"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
                             <Grid>
-                                <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" RenderTransformOrigin="0.5,0.5">
+                                <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10" RenderTransformOrigin="0.5,0.5">
                                     <Border.RenderTransform><ScaleTransform x:Name="NavScale" ScaleX="1" ScaleY="1"/></Border.RenderTransform>
                                     <ContentPresenter VerticalAlignment="Center"/>
                                 </Border>
-                                <Border x:Name="Accent" Width="3" Height="20" CornerRadius="2" Background="{DynamicResource AccentBrush}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-2,0,0,0" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
+                                <Border x:Name="Accent" Width="3.5" Height="22" CornerRadius="2" Background="{DynamicResource AccentBrush}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-2,0,0,0" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
                                     <Border.RenderTransform><ScaleTransform x:Name="AccentScale" ScaleY="0"/></Border.RenderTransform>
                                 </Border>
                             </Grid>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Bd" Property="Background" Value="#0AFFFFFF"/>
+                                    <Setter TargetName="Bd" Property="Background" Value="#0CFFFFFF"/>
                                     <Trigger.EnterActions>
                                         <BeginStoryboard><Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="NavScale" Storyboard.TargetProperty="ScaleX" To="1.02" Duration="0:0:0.1"/>
-                                            <DoubleAnimation Storyboard.TargetName="NavScale" Storyboard.TargetProperty="ScaleY" To="1.02" Duration="0:0:0.1"/>
+                                            <DoubleAnimation Storyboard.TargetName="NavScale" Storyboard.TargetProperty="ScaleX" To="1.015" Duration="0:0:0.15">
+                                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="NavScale" Storyboard.TargetProperty="ScaleY" To="1.015" Duration="0:0:0.15">
+                                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
                                         </Storyboard></BeginStoryboard>
                                     </Trigger.EnterActions>
                                     <Trigger.ExitActions>
                                         <BeginStoryboard><Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="NavScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.12"/>
-                                            <DoubleAnimation Storyboard.TargetName="NavScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.12"/>
+                                            <DoubleAnimation Storyboard.TargetName="NavScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="NavScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
                                         </Storyboard></BeginStoryboard>
                                     </Trigger.ExitActions>
                                 </Trigger>
                                 <Trigger Property="Tag" Value="Active">
-                                    <Setter TargetName="Bd" Property="Background" Value="#10FFFFFF"/>
+                                    <Setter TargetName="Bd" Property="Background" Value="#12FFFFFF"/>
                                     <Setter TargetName="Accent" Property="Visibility" Value="Visible"/>
                                     <Trigger.EnterActions>
                                         <BeginStoryboard><Storyboard>
@@ -171,10 +179,14 @@
                     <Setter.Value>
                         <ControlTemplate TargetType="Slider">
                             <Grid x:Name="SliderRoot" Height="22" VerticalAlignment="Center" SnapsToDevicePixels="True">
-                                <!-- Серая фоновая полоса (на всю ширину) -->
-                                <Border Height="3" Background="#22FFFFFF" CornerRadius="2" VerticalAlignment="Center" HorizontalAlignment="Stretch" SnapsToDevicePixels="True"/>
-                                <!-- Цветная полоса прогресса (ширина по значению, акцентный цвет темы) -->
-                                <Border Height="3" Background="{DynamicResource AccentBrush}" CornerRadius="2" VerticalAlignment="Center" HorizontalAlignment="Left" SnapsToDevicePixels="True">
+                                <Border Height="3" Background="#15FFFFFF" CornerRadius="2" VerticalAlignment="Center" HorizontalAlignment="Stretch" SnapsToDevicePixels="True"/>
+                                <Border Height="3" CornerRadius="2" VerticalAlignment="Center" HorizontalAlignment="Left" SnapsToDevicePixels="True">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="{DynamicResource AccentColor}" Offset="0"/>
+                                            <GradientStop Color="{DynamicResource AccentLightColor}" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
                                     <Border.Width>
                                         <MultiBinding Converter="{StaticResource SliderProgressWidth}">
                                             <Binding RelativeSource="{RelativeSource AncestorType=Slider}" Path="Value"/>
@@ -183,7 +195,6 @@
                                         </MultiBinding>
                                     </Border.Width>
                                 </Border>
-                                <!-- Track обрабатывает только перетаскивание thumb -->
                                 <Track x:Name="PART_Track" VerticalAlignment="Center" Height="22">
                                     <Track.DecreaseRepeatButton>
                                         <RepeatButton Command="Slider.DecreaseLarge" Focusable="False" IsTabStop="False" OverridesDefaultStyle="True">
@@ -199,11 +210,13 @@
                                         <Thumb Width="14" Height="14" VerticalAlignment="Center">
                                             <Thumb.Template>
                                                 <ControlTemplate TargetType="Thumb">
-                                                    <Ellipse Width="14" Height="14" Fill="White" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                        <Ellipse.Effect>
-                                                            <DropShadowEffect BlurRadius="5" ShadowDepth="0" Opacity="0.6" Color="Black"/>
-                                                        </Ellipse.Effect>
-                                                    </Ellipse>
+                                                    <Grid>
+                                                        <Ellipse Width="14" Height="14" Fill="White" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                            <Ellipse.Effect>
+                                                                <DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="0.5" Color="{DynamicResource AccentColor}"/>
+                                                            </Ellipse.Effect>
+                                                        </Ellipse>
+                                                    </Grid>
                                                 </ControlTemplate>
                                             </Thumb.Template>
                                         </Thumb>
@@ -273,32 +286,36 @@
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="Cursor" Value="Hand"/>
-                <Setter Property="Width" Value="32"/>
-                <Setter Property="Height" Value="32"/>
+                <Setter Property="Width" Value="34"/>
+                <Setter Property="Height" Value="34"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
-                            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="16" Width="32" Height="32" RenderTransformOrigin="0.5,0.5">
+                            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="17" Width="34" Height="34" RenderTransformOrigin="0.5,0.5">
                                 <Border.RenderTransform><ScaleTransform x:Name="BtnScale" ScaleX="1" ScaleY="1"/></Border.RenderTransform>
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Bd" Property="Background" Value="#10FFFFFF"/>
+                                    <Setter TargetName="Bd" Property="Background" Value="#0DFFFFFF"/>
                                     <Trigger.EnterActions>
                                         <BeginStoryboard><Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="BtnScale" Storyboard.TargetProperty="ScaleX" To="1.12" Duration="0:0:0.1">
+                                            <DoubleAnimation Storyboard.TargetName="BtnScale" Storyboard.TargetProperty="ScaleX" To="1.1" Duration="0:0:0.12">
                                                 <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
-                                            <DoubleAnimation Storyboard.TargetName="BtnScale" Storyboard.TargetProperty="ScaleY" To="1.12" Duration="0:0:0.1">
+                                            <DoubleAnimation Storyboard.TargetName="BtnScale" Storyboard.TargetProperty="ScaleY" To="1.1" Duration="0:0:0.12">
                                                 <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
                                         </Storyboard></BeginStoryboard>
                                     </Trigger.EnterActions>
                                     <Trigger.ExitActions>
                                         <BeginStoryboard><Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="BtnScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.15"/>
-                                            <DoubleAnimation Storyboard.TargetName="BtnScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.15"/>
+                                            <DoubleAnimation Storyboard.TargetName="BtnScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.18">
+                                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="BtnScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.18">
+                                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
                                         </Storyboard></BeginStoryboard>
                                     </Trigger.ExitActions>
                                 </Trigger>
@@ -351,11 +368,14 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="CheckBox">
-                            <Border x:Name="SwBg" Width="40" Height="22" CornerRadius="11" Background="#2A2A2A" RenderTransformOrigin="0.5,0.5">
-                                <Border x:Name="SwDot" Width="16" Height="16" CornerRadius="8" Background="#888888"
+                            <Border x:Name="SwBg" Width="42" Height="24" CornerRadius="12" Background="#222222" RenderTransformOrigin="0.5,0.5">
+                                <Border x:Name="SwDot" Width="18" Height="18" CornerRadius="9" Background="#666666"
                                         Margin="3,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center"
                                         RenderTransformOrigin="0.5,0.5">
                                     <Border.RenderTransform><TranslateTransform x:Name="SwDotTranslate" X="0"/></Border.RenderTransform>
+                                    <Border.Effect>
+                                        <DropShadowEffect x:Name="SwDotShadow" BlurRadius="4" ShadowDepth="0" Opacity="0" Color="{DynamicResource AccentColor}"/>
+                                    </Border.Effect>
                                 </Border>
                             </Border>
                             <ControlTemplate.Triggers>
@@ -365,7 +385,7 @@
                                     <Trigger.EnterActions>
                                         <BeginStoryboard>
                                             <Storyboard>
-                                                <DoubleAnimation Storyboard.TargetName="SwDotTranslate" Storyboard.TargetProperty="X" To="18" Duration="0:0:0.15">
+                                                <DoubleAnimation Storyboard.TargetName="SwDotTranslate" Storyboard.TargetProperty="X" To="18" Duration="0:0:0.2">
                                                     <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
                                                 </DoubleAnimation>
                                             </Storyboard>
@@ -374,7 +394,7 @@
                                     <Trigger.ExitActions>
                                         <BeginStoryboard>
                                             <Storyboard>
-                                                <DoubleAnimation Storyboard.TargetName="SwDotTranslate" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.15">
+                                                <DoubleAnimation Storyboard.TargetName="SwDotTranslate" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.2">
                                                     <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
                                                 </DoubleAnimation>
                                             </Storyboard>
@@ -417,7 +437,7 @@
         </ResourceDictionary>
     </Window.Resources>
 
-    <Border x:Name="RootBorder" ClipToBounds="True" CornerRadius="10" BorderBrush="#1AFFFFFF" BorderThickness="1" Background="Transparent" Opacity="0">
+    <Border x:Name="RootBorder" ClipToBounds="True" CornerRadius="12" BorderBrush="#20FFFFFF" BorderThickness="1" Background="Transparent" Opacity="0">
         <Grid>
             <!-- ═══ Фон ═══ -->
             <Image x:Name="BackgroundImage" Stretch="UniformToFill" VerticalAlignment="Center" HorizontalAlignment="Center"/>
@@ -437,7 +457,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="32"/>
                     <RowDefinition Height="*"/>
-                    <RowDefinition Height="80"/>
+                    <RowDefinition Height="90"/>
                 </Grid.RowDefinitions>
 
                 <!-- ═══ TITLEBAR ═══ -->
@@ -484,7 +504,13 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- ═══ SIDEBAR ═══ -->
-                    <Border x:Name="SidebarBorder" Grid.Column="0" Width="220" Background="#18000000">
+                    <Border x:Name="SidebarBorder" Grid.Column="0" Width="230" BorderThickness="0,0,1,0" BorderBrush="#0CFFFFFF">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#0C0C0C" Offset="0"/>
+                                <GradientStop Color="#080808" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
                         <Grid x:Name="SidebarContent">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -493,29 +519,39 @@
                             </Grid.RowDefinitions>
 
                             <!-- Профиль -->
-                            <Grid x:Name="ProfileGrid" Grid.Row="0" Margin="14,18,14,12">
+                            <Grid x:Name="ProfileGrid" Grid.Row="0" Margin="16,20,16,16">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border x:Name="AvatarBorder" Grid.Column="0" Width="38" Height="38" CornerRadius="19"
-                                        ClipToBounds="True" Background="#0AFFFFFF">
-                                    <Border.OpacityMask>
-                                        <VisualBrush Stretch="Fill">
-                                            <VisualBrush.Visual>
-                                                <Border Background="White" CornerRadius="19" Width="38" Height="38"/>
-                                            </VisualBrush.Visual>
-                                        </VisualBrush>
-                                    </Border.OpacityMask>
-                                    <Grid>
-                                        <TextBlock x:Name="UserAvatarEmoji" Text="♪" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}"/>
-                                        <Image x:Name="UserAvatarImage" Stretch="UniformToFill" Visibility="Collapsed"/>
-                                    </Grid>
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,8,0">
-                                    <TextBlock x:Name="UserDisplayName" Text="SC Native" Foreground="White" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock x:Name="UserNameText" Text="" Foreground="#66FFFFFF" FontSize="10" Visibility="Collapsed"/>
+                                <Grid Grid.Column="0">
+                                    <Ellipse Width="44" Height="44" Opacity="0.3">
+                                        <Ellipse.Fill>
+                                            <RadialGradientBrush>
+                                                <GradientStop Color="{DynamicResource AccentColor}" Offset="0.3"/>
+                                                <GradientStop Color="Transparent" Offset="1"/>
+                                            </RadialGradientBrush>
+                                        </Ellipse.Fill>
+                                    </Ellipse>
+                                    <Border x:Name="AvatarBorder" Width="42" Height="42" CornerRadius="21"
+                                            ClipToBounds="True" Background="#12FFFFFF" BorderBrush="#20FFFFFF" BorderThickness="1.5">
+                                        <Border.OpacityMask>
+                                            <VisualBrush Stretch="Fill">
+                                                <VisualBrush.Visual>
+                                                    <Border Background="White" CornerRadius="21" Width="42" Height="42"/>
+                                                </VisualBrush.Visual>
+                                            </VisualBrush>
+                                        </Border.OpacityMask>
+                                        <Grid>
+                                            <TextBlock x:Name="UserAvatarEmoji" Text="♪" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}"/>
+                                            <Image x:Name="UserAvatarImage" Stretch="UniformToFill" Visibility="Collapsed"/>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,8,0">
+                                    <TextBlock x:Name="UserDisplayName" Text="SC Native" Foreground="White" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="UserNameText" Text="" Foreground="#55FFFFFF" FontSize="10" Visibility="Collapsed"/>
                                 </StackPanel>
                                 <Button x:Name="ToggleSidebarButton" Grid.Column="2" Click="ToggleSidebar_Click"
                                         Width="22" Height="22" Background="Transparent" BorderThickness="0" Cursor="Hand"
@@ -539,49 +575,49 @@
                             <!-- Навигация -->
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden">
                                 <StackPanel Margin="0,0,0,12">
-                                    <TextBlock x:Name="MenuHeader" Text="МЕНЮ" Foreground="#55FFFFFF" FontSize="9" FontWeight="SemiBold" Margin="20,8,0,6"/>
+                                    <TextBlock x:Name="MenuHeader" Text="МЕНЮ" Foreground="#44FFFFFF" FontSize="9" FontWeight="SemiBold" Margin="22,10,0,8" LetterSpacing="2"/>
 
                                     <Button x:Name="NavHome" Click="NavHome_Click" Style="{StaticResource NavBtn}">
-                                        <Grid Margin="14,0">
+                                        <Grid Margin="16,0">
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="28"/>
+                                                <ColumnDefinition Width="30"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon Grid.Column="0" Kind="HomeOutline" Width="18" Height="18" Foreground="#BBFFFFFF" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="1" Text="Главная" Foreground="#DDFFFFFF" FontSize="13" VerticalAlignment="Center"/>
+                                            <materialDesign:PackIcon Grid.Column="0" Kind="HomeOutline" Width="20" Height="20" Foreground="#CCFFFFFF" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="Главная" Foreground="#EEFFFFFF" FontSize="13.5" VerticalAlignment="Center"/>
                                         </Grid>
                                     </Button>
 
                                     <Button x:Name="NavSearch" Click="NavSearch_Click" Style="{StaticResource NavBtn}">
-                                        <Grid Margin="14,0">
+                                        <Grid Margin="16,0">
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="28"/>
+                                                <ColumnDefinition Width="30"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon Grid.Column="0" Kind="Magnify" Width="18" Height="18" Foreground="#BBFFFFFF" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="1" Text="Поиск" Foreground="#DDFFFFFF" FontSize="13" VerticalAlignment="Center"/>
+                                            <materialDesign:PackIcon Grid.Column="0" Kind="Magnify" Width="20" Height="20" Foreground="#CCFFFFFF" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="Поиск" Foreground="#EEFFFFFF" FontSize="13.5" VerticalAlignment="Center"/>
                                         </Grid>
                                     </Button>
 
                                     <Button x:Name="NavLikes" Click="NavLikes_Click" Style="{StaticResource NavBtn}">
-                                        <Grid Margin="14,0">
+                                        <Grid Margin="16,0">
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="28"/>
+                                                <ColumnDefinition Width="30"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon Grid.Column="0" Kind="HeartOutline" Width="18" Height="18" Foreground="#BBFFFFFF" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="1" Text="Лайки" Foreground="#DDFFFFFF" FontSize="13" VerticalAlignment="Center"/>
+                                            <materialDesign:PackIcon Grid.Column="0" Kind="HeartOutline" Width="20" Height="20" Foreground="#CCFFFFFF" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="Лайки" Foreground="#EEFFFFFF" FontSize="13.5" VerticalAlignment="Center"/>
                                         </Grid>
                                     </Button>
 
                                     <Button x:Name="NavLibrary" Click="NavLibrary_Click" Style="{StaticResource NavBtn}">
-                                        <Grid Margin="14,0">
+                                        <Grid Margin="16,0">
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="28"/>
+                                                <ColumnDefinition Width="30"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon Grid.Column="0" Kind="LibraryMusicOutline" Width="18" Height="18" Foreground="#BBFFFFFF" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="1" Text="Библиотека" Foreground="#DDFFFFFF" FontSize="13" VerticalAlignment="Center"/>
+                                            <materialDesign:PackIcon Grid.Column="0" Kind="LibraryMusicOutline" Width="20" Height="20" Foreground="#CCFFFFFF" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="Библиотека" Foreground="#EEFFFFFF" FontSize="13.5" VerticalAlignment="Center"/>
                                         </Grid>
                                     </Button>
 
@@ -591,13 +627,13 @@
                                     <Rectangle x:Name="Sep2" Height="1" Margin="20,12,20,4" Fill="#10FFFFFF"/>
 
                                     <Button x:Name="NavSettings" Click="NavSettings_Click" Style="{StaticResource NavBtn}">
-                                        <Grid Margin="14,0">
+                                        <Grid Margin="16,0">
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="28"/>
+                                                <ColumnDefinition Width="30"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon Grid.Column="0" Kind="CogOutline" Width="18" Height="18" Foreground="#BBFFFFFF" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="1" Text="Настройки" Foreground="#DDFFFFFF" FontSize="13" VerticalAlignment="Center"/>
+                                            <materialDesign:PackIcon Grid.Column="0" Kind="CogOutline" Width="20" Height="20" Foreground="#CCFFFFFF" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="Настройки" Foreground="#EEFFFFFF" FontSize="13.5" VerticalAlignment="Center"/>
                                         </Grid>
                                     </Button>
                                 </StackPanel>
@@ -683,8 +719,8 @@
                                 <ColumnDefinition Width="320"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock x:Name="GreetingText" Text="Добрый вечер" Foreground="White" FontSize="26" FontWeight="Bold"/>
-                                <TextBlock x:Name="GreetingSub" Foreground="#66FFFFFF" FontSize="11" Margin="2,2,0,0"/>
+                                <TextBlock x:Name="GreetingText" Text="Добрый вечер" Foreground="White" FontSize="28" FontWeight="Bold"/>
+                                <TextBlock x:Name="GreetingSub" Foreground="#55FFFFFF" FontSize="11" Margin="2,4,0,0"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Button x:Name="AddLocalMusicBtn" Click="AddLocalMusic_Click" Cursor="Hand" Visibility="Collapsed" VerticalAlignment="Center" Margin="0,0,8,0" BorderThickness="0" Foreground="White">
@@ -736,7 +772,7 @@
                                 </Button.Template>
                             </Button>
                             </StackPanel>
-                            <Border x:Name="SearchBorder" Grid.Column="2" Background="#0AFFFFFF" CornerRadius="20" Height="38" VerticalAlignment="Center" BorderBrush="#15FFFFFF" BorderThickness="1">
+                            <Border x:Name="SearchBorder" Grid.Column="2" Background="#08FFFFFF" CornerRadius="22" Height="40" VerticalAlignment="Center" BorderBrush="#12FFFFFF" BorderThickness="1">
                                 <Grid>
                                     <materialDesign:PackIcon Kind="Magnify" Width="16" Height="16" Foreground="#66FFFFFF" Margin="14,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                                     <TextBlock x:Name="SearchPlaceholder" Text="Поиск треков и артистов..." Foreground="#55FFFFFF" VerticalAlignment="Center" FontSize="12" Margin="38,0,14,0"/>
@@ -752,19 +788,19 @@
                                     <DataTemplate>
                                         <Grid>
                                             <!-- Трек -->
-                                            <Grid x:Name="TrackRow" Height="56" Margin="8,1,0,1">
+                                            <Grid x:Name="TrackRow" Height="58" Margin="8,1,0,1">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="56"/>
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
                                                 <!-- Обложка -->
-                                                <Border Grid.Column="0" Width="46" Height="46" CornerRadius="8" ClipToBounds="True" HorizontalAlignment="Left" VerticalAlignment="Center" Background="#0AFFFFFF" RenderTransformOrigin="0.5,0.5">
+                                                <Border Grid.Column="0" Width="48" Height="48" CornerRadius="10" ClipToBounds="True" HorizontalAlignment="Left" VerticalAlignment="Center" Background="#0AFFFFFF" RenderTransformOrigin="0.5,0.5">
                                                     <Border.RenderTransform><ScaleTransform x:Name="CoverScale" ScaleX="1" ScaleY="1"/></Border.RenderTransform>
                                                     <Border.OpacityMask>
                                                         <VisualBrush Stretch="Fill">
                                                             <VisualBrush.Visual>
-                                                                <Border Background="White" CornerRadius="8" Width="46" Height="46"/>
+                                                                <Border Background="White" CornerRadius="10" Width="48" Height="48"/>
                                                             </VisualBrush.Visual>
                                                         </VisualBrush>
                                                     </Border.OpacityMask>
@@ -797,7 +833,7 @@
                                                         <RowDefinition Height="Auto"/>
                                                     </Grid.RowDefinitions>
                                                     <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding Title}" Foreground="#FFFFFFFF" FontWeight="Medium" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" MaxWidth="400"/>
+                                                        <TextBlock Text="{Binding Title}" Foreground="#FFFFFFFF" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" MaxWidth="400"/>
                                                         <Button x:Name="HeartFull" Click="Heart_Click" Cursor="Hand" ToolTip="Убрать из лайков" Width="22" Height="22" Background="Transparent" BorderThickness="0" Visibility="Collapsed" Margin="4,0,0,0">
                                                             <Button.Template>
                                                                 <ControlTemplate TargetType="Button">
@@ -928,21 +964,29 @@
                                                     </Border>
                                                     <ControlTemplate.Triggers>
                                                         <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="Bd" Property="Background" Value="#08FFFFFF"/>
+                                                            <Setter TargetName="Bd" Property="Background" Value="#0AFFFFFF"/>
                                                             <Trigger.EnterActions>
                                                                 <BeginStoryboard><Storyboard>
-                                                                    <DoubleAnimation Storyboard.TargetName="ItemScale" Storyboard.TargetProperty="ScaleX" To="1.005" Duration="0:0:0.08"/>
-                                                                    <DoubleAnimation Storyboard.TargetName="ItemScale" Storyboard.TargetProperty="ScaleY" To="1.008" Duration="0:0:0.08"/>
+                                                                    <DoubleAnimation Storyboard.TargetName="ItemScale" Storyboard.TargetProperty="ScaleX" To="1.003" Duration="0:0:0.12">
+                                                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                                                    </DoubleAnimation>
+                                                                    <DoubleAnimation Storyboard.TargetName="ItemScale" Storyboard.TargetProperty="ScaleY" To="1.005" Duration="0:0:0.12">
+                                                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                                                    </DoubleAnimation>
                                                                 </Storyboard></BeginStoryboard>
                                                             </Trigger.EnterActions>
                                                             <Trigger.ExitActions>
                                                                 <BeginStoryboard><Storyboard>
-                                                                    <DoubleAnimation Storyboard.TargetName="ItemScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.1"/>
-                                                                    <DoubleAnimation Storyboard.TargetName="ItemScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.1"/>
+                                                                    <DoubleAnimation Storyboard.TargetName="ItemScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.15">
+                                                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                                                    </DoubleAnimation>
+                                                                    <DoubleAnimation Storyboard.TargetName="ItemScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.15">
+                                                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                                                    </DoubleAnimation>
                                                                 </Storyboard></BeginStoryboard>
                                                             </Trigger.ExitActions>
                                                         </Trigger>
-                                                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="Background" Value="#12FFFFFF"/></Trigger>
+                                                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="Background" Value="#10FFFFFF"/></Trigger>
                                                     </ControlTemplate.Triggers>
                                                 </ControlTemplate>
                                             </Setter.Value>
@@ -1057,7 +1101,7 @@
                             <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="36,24,36,8">
                             <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
                                 <!-- ═══ Hero-заголовок с градиентом ═══ -->
-                                <Border CornerRadius="16" Padding="24,22" Margin="0,0,0,18">
+                                <Border CornerRadius="18" Padding="28,24" Margin="0,0,0,20">
                                     <Border.Background>
                                         <LinearGradientBrush x:Name="SettingsHeroBrush" StartPoint="0,0" EndPoint="1,1">
                                             <GradientStop Color="{DynamicResource AccentLightColor}" Offset="0"/>
@@ -1086,7 +1130,7 @@
                                 </Border>
 
                                 <!-- ═══ Внешний вид ═══ -->
-                                <Border Background="#0AFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="14" Padding="22,18" Margin="0,0,0,12">
+                                <Border Background="#08FFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" CornerRadius="16" Padding="24,20" Margin="0,0,0,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
                                             <materialDesign:PackIcon Kind="PaletteOutline" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
@@ -1280,7 +1324,7 @@
                                 </Border>
 
                                 <!-- ═══ Фотообои ═══ -->
-                                <Border Background="#0AFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="14" Padding="22,18" Margin="0,0,0,12">
+                                <Border Background="#08FFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" CornerRadius="16" Padding="24,20" Margin="0,0,0,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
                                             <materialDesign:PackIcon Kind="ImageOutline" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
@@ -1338,7 +1382,7 @@
                                 </Border>
 
                                 <!-- ═══ Интеграции ═══ -->
-                                <Border Background="#0AFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="14" Padding="22,18" Margin="0,0,0,12">
+                                <Border Background="#08FFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" CornerRadius="16" Padding="24,20" Margin="0,0,0,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
                                             <materialDesign:PackIcon Kind="PowerPlugOutline" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
@@ -1357,7 +1401,7 @@
                                 </Border>
 
                                 <!-- ═══ Интерфейс ═══ -->
-                                <Border Background="#0AFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="14" Padding="22,18" Margin="0,0,0,12">
+                                <Border Background="#08FFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" CornerRadius="16" Padding="24,20" Margin="0,0,0,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
                                             <materialDesign:PackIcon Kind="TuneVertical" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
@@ -1387,7 +1431,7 @@
                                 </Border>
 
                                 <!-- ═══ Импорт ═══ -->
-                                <Border Background="#0AFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="14" Padding="22,18" Margin="0,0,0,12">
+                                <Border Background="#08FFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" CornerRadius="16" Padding="24,20" Margin="0,0,0,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                             <materialDesign:PackIcon Kind="DatabaseImportOutline" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
@@ -1416,7 +1460,7 @@
                                 </Border>
 
                                 <!-- ═══ Кеш ═══ -->
-                                <Border Background="#0AFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="14" Padding="22,18" Margin="0,0,0,12">
+                                <Border Background="#08FFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" CornerRadius="16" Padding="24,20" Margin="0,0,0,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                             <materialDesign:PackIcon Kind="Cached" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
@@ -1458,7 +1502,7 @@
                                 </Border>
 
                                 <!-- ═══ Горячие клавиши ═══ -->
-                                <Border Background="#0AFFFFFF" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="14" Padding="22,18" Margin="0,0,0,12">
+                                <Border Background="#08FFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" CornerRadius="16" Padding="24,20" Margin="0,0,0,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                             <materialDesign:PackIcon Kind="KeyboardOutline" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
@@ -1590,11 +1634,11 @@
                 </Grid>
 
                 <!-- ═══ PLAYER ═══ -->
-                <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="#1AFFFFFF">
+                <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="#15FFFFFF">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="#FF141414" Offset="0"/>
-                            <GradientStop Color="#FF0A0A0A" Offset="1"/>
+                            <GradientStop Color="#FF121212" Offset="0"/>
+                            <GradientStop Color="#FF090909" Offset="1"/>
                         </LinearGradientBrush>
                     </Border.Background>
                     <Grid Margin="20,0">
@@ -1606,30 +1650,30 @@
 
                         <!-- Инфо -->
                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Grid Width="44" Height="44">
-                                <Border Width="44" Height="44" CornerRadius="8" Background="#0A0A0A">
+                            <Grid Width="50" Height="50">
+                                <Border Width="50" Height="50" CornerRadius="10" Background="#0A0A0A">
                                     <Border.Effect>
-                                        <DropShadowEffect BlurRadius="8" ShadowDepth="1" Direction="270" Color="Black" Opacity="0.4"/>
+                                        <DropShadowEffect BlurRadius="12" ShadowDepth="1" Direction="270" Color="Black" Opacity="0.5"/>
                                     </Border.Effect>
                                 </Border>
-                                <Border Width="44" Height="44" CornerRadius="8" ClipToBounds="True" Background="#0AFFFFFF">
+                                <Border Width="50" Height="50" CornerRadius="10" ClipToBounds="True" Background="#0AFFFFFF">
                                     <Border.OpacityMask>
                                         <VisualBrush Stretch="Fill">
                                             <VisualBrush.Visual>
-                                                <Border Background="White" CornerRadius="8" Width="44" Height="44"/>
+                                                <Border Background="White" CornerRadius="10" Width="50" Height="50"/>
                                             </VisualBrush.Visual>
                                         </VisualBrush>
                                     </Border.OpacityMask>
                                     <Grid>
-                                        <TextBlock x:Name="PlayerArtworkPlaceholder" Text="♪" FontSize="18" Foreground="#33FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="PlayerArtworkPlaceholder" Text="♪" FontSize="20" Foreground="#33FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         <Image x:Name="PlayerArtwork" Stretch="UniformToFill"/>
                                     </Grid>
                                 </Border>
                             </Grid>
-                            <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
-                                <TextBlock x:Name="PlayerTitle" Text="Ничего не играет" Foreground="White" FontWeight="Medium" FontSize="13" TextTrimming="CharacterEllipsis" MaxWidth="190"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                                    <TextBlock x:Name="PlayerArtist" Foreground="#66FFFFFF" FontSize="11" TextTrimming="CharacterEllipsis" MaxWidth="160"/>
+                            <StackPanel VerticalAlignment="Center" Margin="14,0,0,0">
+                                <TextBlock x:Name="PlayerTitle" Text="Ничего не играет" Foreground="White" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" MaxWidth="190"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                    <TextBlock x:Name="PlayerArtist" Foreground="#77FFFFFF" FontSize="11.5" TextTrimming="CharacterEllipsis" MaxWidth="160"/>
                                     <TextBlock x:Name="PlayerPlayCount" Foreground="#44FFFFFF" FontSize="11" Margin="4,0,0,0" Visibility="Collapsed"/>
                                 </StackPanel>
                             </StackPanel>
@@ -1662,14 +1706,14 @@
                                 <Button x:Name="PrevButton" Click="PrevButton_Click" Style="{StaticResource PlayerIconBtn}" Margin="6,0">
                                     <materialDesign:PackIcon Kind="SkipPrevious" Width="20" Height="20" Foreground="#DDFFFFFF"/>
                                 </Button>
-                                <Button x:Name="PlayPauseButton" Width="40" Height="40" BorderThickness="0" Click="PlayPauseButton_Click" Cursor="Hand" RenderTransformOrigin="0.5,0.5">
+                                <Button x:Name="PlayPauseButton" Width="44" Height="44" BorderThickness="0" Click="PlayPauseButton_Click" Cursor="Hand" RenderTransformOrigin="0.5,0.5">
                                     <Button.RenderTransform>
                                         <ScaleTransform x:Name="PlayBtnScale" ScaleX="1" ScaleY="1"/>
                                     </Button.RenderTransform>
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button">
                                             <Grid>
-                                                <Ellipse Width="40" Height="40" x:Name="PlayEllipse">
+                                                <Ellipse Width="44" Height="44" x:Name="PlayEllipse">
                                                     <Ellipse.Fill>
                                                         <RadialGradientBrush Center="0.4,0.3" GradientOrigin="0.4,0.3" RadiusX="0.7" RadiusY="0.7">
                                                             <GradientStop Color="{DynamicResource AccentLightColor}" Offset="0"/>
@@ -1677,19 +1721,19 @@
                                                         </RadialGradientBrush>
                                                     </Ellipse.Fill>
                                                     <Ellipse.Effect>
-                                                        <DropShadowEffect x:Name="PlayGlow" BlurRadius="14" ShadowDepth="0" Color="{DynamicResource AccentColor}" Opacity="0.55"/>
+                                                        <DropShadowEffect x:Name="PlayGlow" BlurRadius="18" ShadowDepth="0" Color="{DynamicResource AccentColor}" Opacity="0.6"/>
                                                     </Ellipse.Effect>
                                                     <Ellipse.Triggers>
                                                         <EventTrigger RoutedEvent="Loaded">
                                                             <BeginStoryboard><Storyboard RepeatBehavior="Forever">
-                                                                <DoubleAnimation Storyboard.TargetName="PlayGlow" Storyboard.TargetProperty="Opacity" From="0.55" To="0.3" Duration="0:0:2" AutoReverse="True">
+                                                                <DoubleAnimation Storyboard.TargetName="PlayGlow" Storyboard.TargetProperty="Opacity" From="0.6" To="0.25" Duration="0:0:2.5" AutoReverse="True">
                                                                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                                                                 </DoubleAnimation>
                                                             </Storyboard></BeginStoryboard>
                                                         </EventTrigger>
                                                     </Ellipse.Triggers>
                                                 </Ellipse>
-                                                <Border x:Name="Bd" Width="40" Height="40" CornerRadius="20" Background="Transparent">
+                                                <Border x:Name="Bd" Width="44" Height="44" CornerRadius="22" Background="Transparent">
                                                     <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
                                                         <Path x:Name="PlayIcon" Data="M6,4 L6,20 L20,12 Z" Fill="White" Stretch="Uniform" Width="14" Height="14" Margin="2,0,0,0"/>
                                                         <StackPanel x:Name="PauseIcon" Orientation="Horizontal" Visibility="Collapsed">
@@ -1756,9 +1800,9 @@
 
             <!-- ═══ EQ Popup ═══ -->
             <Popup x:Name="EqPopup" PlacementTarget="{Binding ElementName=EqButton}" Placement="Top" IsOpen="False" AllowsTransparency="True" PopupAnimation="Fade" VerticalOffset="-8">
-                <Border Background="#FF0E0E0E" CornerRadius="16" Padding="0" BorderThickness="1" BorderBrush="#25FFFFFF" Margin="0,0,0,4">
+                <Border Background="#FF0D0D0D" CornerRadius="18" Padding="0" BorderThickness="1" BorderBrush="#20FFFFFF" Margin="0,0,0,4">
                     <Border.Effect>
-                        <DropShadowEffect BlurRadius="30" ShadowDepth="4" Opacity="0.6" Color="Black"/>
+                        <DropShadowEffect BlurRadius="36" ShadowDepth="4" Opacity="0.65" Color="Black"/>
                     </Border.Effect>
                     <StackPanel>
                         <!-- Hero-заголовок с градиентом -->
@@ -1825,8 +1869,11 @@
             </Popup>
 
             <!-- ═══ Custom unsaved settings dialog ═══ -->
-            <Grid x:Name="UnsavedDialog" Visibility="Collapsed" Background="#AA000000" ZIndex="9999">
-                <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="#FF1A1A2E" CornerRadius="14" Padding="28,24" MinWidth="340" BorderBrush="#25FFFFFF" BorderThickness="1">
+            <Grid x:Name="UnsavedDialog" Visibility="Collapsed" Background="#BB000000" ZIndex="9999">
+                <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="#FF1A1A2E" CornerRadius="18" Padding="32,28" MinWidth="360" BorderBrush="#20FFFFFF" BorderThickness="1">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="40" ShadowDepth="0" Opacity="0.5" Color="Black"/>
+                    </Border.Effect>
                     <StackPanel>
                         <TextBlock Text="Несохранённые настройки" Foreground="White" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"/>
                         <TextBlock Text="У вас есть несохранённые изменения. Сохранить их?" Foreground="#BBFFFFFF" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,20"/>
